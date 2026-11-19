@@ -5,6 +5,6 @@ building in Java with developer goals!
 
 ## Features 
 - clean, lightweight and minimal IDE
-- my self build Shell integrated
+- my self build [Shell - YSH](https://github.com/YousufProjs-exe/YSH-v10) integrated
 - alot of GitHub easy go tools to save time
 - and more !
