@@ -17,7 +17,7 @@ public class MainFrame extends JFrame {
 
         JScrollPane scrollPane = new JScrollPane(editor);
         scrollPane.setBorder(null);
-
+        scrollPane.setRowHeaderView(new LineNumberView(editor));
         add(scrollPane, BorderLayout.CENTER);
 
         setVisible(true);
