@@ -1,19 +1,16 @@
 
 import javax.swing.*;
 import javax.swing.event.*;
-import javax.swing.text.*;
 import java.awt.*;
-import java.awt.geom.Rectangle2D;
 
 public class MainFrame extends JFrame {
 
     JTextPane editor;
+    JTextPane nums;
 
     public MainFrame() {
         setTitle("YSH Studio");
-        // setSize(1450, 900);
         setSize(1000, 650);
-        // setMinimumSize(new Dimension(1000, 650));
         setLocationRelativeTo(null);
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
 
@@ -24,93 +21,62 @@ public class MainFrame extends JFrame {
         editor.setBackground(Color.WHITE);
         editor.setForeground(Color.BLACK);
 
-        JScrollPane scrollPane = new JScrollPane(editor);
-        scrollPane.setBorder(null);
-        scrollPane.setRowHeaderView(new LineNumberView(editor));
+        nums = new JTextPane();
+        nums.setFont(editor.getFont());
+        nums.setMargin(new Insets(12, 8, 12, 8));
+        nums.setEditable(false);
+        nums.setFocusable(false);
+        nums.setBackground(new Color(245, 245, 245));
+        nums.setForeground(Color.GRAY);
+        nums.setBorder(null);
 
-        add(scrollPane, BorderLayout.CENTER);
+        JScrollPane scroll = new JScrollPane(editor);
+        scroll.setBorder(null);
+        scroll.setRowHeaderView(nums);
+
+        editor.getDocument().addDocumentListener(new DocumentListener() {
+            public void insertUpdate(DocumentEvent e) {
+                updateNums();
+            }
+
+            public void removeUpdate(DocumentEvent e) {
+                updateNums();
+            }
+
+            public void changedUpdate(DocumentEvent e) {
+                updateNums();
+            }
+        });
+
+        updateNums();
+
+        add(scroll, BorderLayout.CENTER);
 
         setVisible(true);
         editor.requestFocusInWindow();
     }
 
-    class LineNumberView extends JComponent {
+    void updateNums() {
+        int count = editor.getDocument()
+                .getDefaultRootElement().getElementCount();
 
-        JTextPane editor;
+        StringBuilder text = new StringBuilder();
 
-        LineNumberView(JTextPane editor) {
-            this.editor = editor;
+        for (int i = 1; i <= count; i++) {
+            text.append(i);
 
-            setFont(editor.getFont());
-            setForeground(Color.GRAY);
-            setBackground(new Color(245, 245, 245));
-            setOpaque(true);
-
-            editor.getDocument().addDocumentListener(new DocumentListener() { 
-                public void insertUpdate(DocumentEvent e) {
-                    updateNumbers();
-                }
-
-                public void removeUpdate(DocumentEvent e) {
-                    updateNumbers();
-                }
-
-                public void changedUpdate(DocumentEvent e) {
-                    updateNumbers();
-                }
-            });
-        }
-
-        void updateNumbers() {
-            revalidate();
-            repaint();
-        }
-
-        @Override
-        public Dimension getPreferredSize() { 
-            int lines = editor.getDocument().getDefaultRootElement().getElementCount();
-
-            int digits = String.valueOf(lines).length();
-            int width = getFontMetrics(getFont()).charWidth('0') * digits + 20;
-
-            return new Dimension(width, editor.getPreferredSize().height);
-        }
-
-        @Override
-        protected void paintComponent(Graphics g) {
-            super.paintComponent(g);
-        
-            Element root = editor.getDocument().getDefaultRootElement();
-        
-            g.setColor(getForeground());
-            g.setFont(editor.getFont());
-        
-            FontMetrics metrics = g.getFontMetrics();
-        
-            for (int i = 0; i < root.getElementCount(); i++) {
-                Element line = root.getElement(i);
-            
-                try {
-                    Rectangle2D position = editor.modelToView2D(line.getStartOffset());
-                
-                    if (position == null) {
-                        continue;
-                    }
-                
-                    Point point = SwingUtilities.convertPoint(editor, 0, (int) position.getY(), this );
-                
-                    String number = String.valueOf(i + 1);
-                
-                    int x = getWidth() - metrics.stringWidth(number) - 10;
-                    int y = point.y + metrics.getAscent();
-                
-                    g.drawString(number, x, y);
-                
-                } catch (BadLocationException e) {
-                    e.printStackTrace();
-                }
+            if (i < count) {
+                text.append("\n");
             }
         }
+
+        nums.setText(text.toString());
+
+        int width = nums.getFontMetrics(nums.getFont()).stringWidth(String.valueOf(count)) + 24;
+
+        nums.setPreferredSize(new Dimension( width, editor.getPreferredSize().height ));
+        nums.revalidate();
+        nums.repaint();
     }
 
     public static void main(String[] args) {
