@@ -1,4 +1,4 @@
-import javax.swing.*;
+﻿import javax.swing.*;
 import java.awt.*;
 
 public class MainFrame extends JFrame {
@@ -8,6 +8,7 @@ public class MainFrame extends JFrame {
     public MainFrame() {
         setTitle("YSH Studio");
         setSize(1000, 650);
+        setMinimumSize(new Dimension(700, 450));
         setLocationRelativeTo(null);
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
 
@@ -15,6 +16,7 @@ public class MainFrame extends JFrame {
 
         JScrollPane scrollPane = new JScrollPane(editor);
         scrollPane.setBorder(null);
+        scrollPane.setRowHeaderView(new LineNumberView(editor));
 
         add(scrollPane, BorderLayout.CENTER);
 
