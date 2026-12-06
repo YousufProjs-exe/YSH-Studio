@@ -1,5 +1,4 @@
-﻿
-import javax.swing.*;
+﻿import javax.swing.*;
 import java.awt.*;
 
 public class MainFrame extends JFrame {
@@ -17,9 +16,9 @@ public class MainFrame extends JFrame {
 
         JScrollPane scrollPane = new JScrollPane(editor);
         scrollPane.setBorder(null);
-        scrollPane.setRowHeaderView(new LineNumberView(editor));
-        add(scrollPane, BorderLayout.CENTER);
+        scrollPane.setRowHeaderView(new Gutter(editor));
 
+        add(scrollPane, BorderLayout.CENTER);
         setVisible(true);
         editor.requestFocusInWindow();
     }

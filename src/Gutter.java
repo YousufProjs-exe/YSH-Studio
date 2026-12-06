@@ -1,54 +1,54 @@
-﻿
-import javax.swing.*;
+﻿import javax.swing.*;
 import javax.swing.event.*;
 import javax.swing.text.*;
 import java.awt.*;
 import java.awt.geom.*;
 
-public class LineNumberView extends JComponent {
+public class Gutter extends JComponent {
 
-    JTextArea editor;
+    Editor editor;
 
-    public LineNumberView(JTextArea editor) {
+    public Gutter(Editor editor) {
         this.editor = editor;
 
-        setFont(editor.getFont());
+        setOpaque(true);
         setBackground(new Color(245, 245, 245));
         setForeground(new Color(130, 130, 130));
-        setOpaque(true);
+        setBorder(BorderFactory.createMatteBorder( 0, 0, 0, 1, new Color(210, 210, 210)));
 
         editor.getDocument().addDocumentListener(new DocumentListener() {
             public void insertUpdate(DocumentEvent e) {
-                updateWidth();
+                update();
             }
 
             public void removeUpdate(DocumentEvent e) {
-                updateWidth();
+                update();
             }
 
             public void changedUpdate(DocumentEvent e) {
-                updateWidth();
+                update();
             }
         });
 
-        updateWidth();
+        update();
     }
 
-    private void updateWidth() {
+    private void update() {
         int lines = editor.getLineCount();
         int digits = String.valueOf(lines).length();
-
         FontMetrics fm = editor.getFontMetrics(editor.getFont());
         int width = fm.charWidth('0') * (digits + 2) + 12;
+        int height = Math.max(editor.getPreferredSize().height, editor.getInsets().top + editor.getInsets().bottom + lines * fm.getHeight());
 
-        setPreferredSize(new Dimension(width, 0));
+        setPreferredSize(new Dimension(width, height));
         revalidate();
         repaint();
     }
 
     @Override
     protected void paintComponent(Graphics g) {
-        super.paintComponent(g);
+        g.setColor(getBackground());
+        g.fillRect(0, 0, getWidth(), getHeight());
 
         Graphics2D g2 = (Graphics2D) g.create();
 
@@ -58,11 +58,9 @@ public class LineNumberView extends JComponent {
         FontMetrics fm = g2.getFontMetrics();
         Element root = editor.getDocument().getDefaultRootElement();
         Rectangle visible = editor.getVisibleRect();
-        int firstLine = editor.viewToModel2D(new Point(0, visible.y));
-        int lastLine = editor.viewToModel2D(new Point(0, visible.y + visible.height));
 
-        firstLine = root.getElementIndex(firstLine);
-        lastLine = root.getElementIndex(lastLine);
+        int firstLine = root.getElementIndex(editor.viewToModel2D(new Point(0, visible.y)));
+        int lastLine = root.getElementIndex(editor.viewToModel2D(new Point(0, visible.y + visible.height)));     
 
         for (int i = firstLine; i <= lastLine; i++) {
             Element line = root.getElement(i);
@@ -77,7 +75,8 @@ public class LineNumberView extends JComponent {
 
                     g2.drawString(number, x, y);
                 }
-            } catch (BadLocationException e) {
+            } 
+            catch (BadLocationException e) {
                 e.printStackTrace();
             }
         }
