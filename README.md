@@ -8,3 +8,14 @@ building in Java with developer goals!
 - my self build [Shell - YSH](https://github.com/YousufProjs-exe/YSH-v10) integrated
 - alot of GitHub easy go tools to save time
 - and more !
+
+
+
+Architecture planned for YSH Studio
+- Central area: A custom text/code editor.
+- Bottom panel: Integrated YSH terminal.
+- Left sidebar: Development tools such as Explorer, Search, Extensions and other tools.
+- Tabs around: Support for opening multiple files.
+- Top: Simple menu bar for File, Edit, View, Run, Terminal and Help.
+- Extensions: A dedicated system for adding new tools and functionality.
+- Studio features: just check it out now !! 
