@@ -82,7 +82,7 @@ public class MainFrame extends JFrame {
         explorerPanel.add(explorerHeader, BorderLayout.NORTH);
         explorerPanel.add(openFolder, BorderLayout.SOUTH);
 
-        add(explorerPanel, BorderLayout.EAST);
+        add(explorerPanel, BorderLayout.WEST);
     }
 
     private void TabHeader(JScrollPane scrollPane, String title) {
