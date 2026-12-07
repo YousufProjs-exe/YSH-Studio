@@ -11,7 +11,7 @@ building in Java with developer goals!
 
 
 
-Architecture planned for YSH Studio
+## Architecture planned for YSH Studio
 - Central area: A custom text/code editor.
 - Bottom panel: Integrated YSH terminal.
 - Left sidebar: Development tools such as Explorer, Search, Extensions and other tools.
