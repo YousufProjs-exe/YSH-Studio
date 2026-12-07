@@ -9,6 +9,8 @@ public class MainFrame extends JFrame {
 
     JTabbedPane tabbedPane;
     int fileCount = 0;
+    JPanel explorerPanel;
+    JLabel folderName;
 
     public MainFrame() {
 
@@ -54,16 +56,36 @@ public class MainFrame extends JFrame {
 
         fileCount++;
         Editor editor = new Editor();
-        JScrollPane scrollPane = createEditorScrollPane(editor);
+        JScrollPane scrollPane = EditorScrollPane(editor);
         String title = "Untitled-" + fileCount;
+        JPanel explorerHeader = new JPanel(new BorderLayout());
+        JLabel explorerTitle = new JLabel("EXPLORER");
+        JButton openFolder = new JButton("Open Folder");
+
         tabbedPane.addTab(title, scrollPane);
-        createTabHeader(scrollPane, title);
+        TabHeader(scrollPane, title);
         tabbedPane.setSelectedComponent(scrollPane);
         editor.requestFocusInWindow();
+
+        explorerPanel = new JPanel(new BorderLayout());
+        explorerPanel.setPreferredSize(new Dimension(220, 0));
+
+        explorerTitle.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
+
+        folderName = new JLabel("No Folder Opened");
+        folderName.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
+
+        openFolder.addActionListener(e -> openFolder());
+
+        explorerHeader.add(explorerTitle, BorderLayout.NORTH);
+        explorerHeader.add(folderName, BorderLayout.CENTER);
+        explorerPanel.add(explorerHeader, BorderLayout.NORTH);
+        explorerPanel.add(openFolder, BorderLayout.SOUTH);
+
+        add(explorerPanel, BorderLayout.EAST);
     }
 
-
-    private void createTabHeader(JScrollPane scrollPane, String title) {
+    private void TabHeader(JScrollPane scrollPane, String title) {
 
         JPanel tabHeader = new JPanel(new FlowLayout(FlowLayout.LEFT, 6, 0));
         tabHeader.setOpaque(false);
@@ -97,7 +119,7 @@ public class MainFrame extends JFrame {
         }
     }
 
-    private JScrollPane createEditorScrollPane(Editor editor) {
+    private JScrollPane EditorScrollPane(Editor editor) {
 
         JScrollPane scrollPane = new JScrollPane(editor);
 
@@ -121,12 +143,12 @@ public class MainFrame extends JFrame {
 
             String content = Files.readString(file.toPath());
             Editor editor = new Editor();
-            JScrollPane scrollPane = createEditorScrollPane(editor);
+            JScrollPane scrollPane = EditorScrollPane(editor);
 
             editor.setText(content);
             editor.setCaretPosition(0);
             tabbedPane.addTab(file.getName(), scrollPane);
-            createTabHeader(scrollPane, file.getName());
+            TabHeader(scrollPane, file.getName());
             tabbedPane.setSelectedComponent(scrollPane);
             editor.requestFocusInWindow();
 
@@ -136,6 +158,14 @@ public class MainFrame extends JFrame {
         }
     }
 
+    private void openFolder() {
+        JFileChooser chooser = new JFileChooser();
+        File folder = chooser.getSelectedFile();
+
+        chooser.setFileSelectionMode(JFileChooser.DIRECTORIES_ONLY);
+        if (chooser.showOpenDialog(this) != JFileChooser.APPROVE_OPTION) return;
+        folderName.setText(folder.getName());
+    }
     public static void main(String[] args) {
 
         SwingUtilities.invokeLater(MainFrame::new);
