@@ -4,6 +4,9 @@ import java.awt.*;
 import java.awt.event.*;
 import java.io.File;
 import java.nio.file.Files;
+import javax.swing.tree.*;
+import java.util.Arrays;
+import java.util.Comparator;
 
 public class MainFrame extends JFrame {
 
@@ -11,12 +14,14 @@ public class MainFrame extends JFrame {
     int fileCount = 0;
     JPanel explorerPanel;
     JLabel folderName;
+    JTree fileTree;
 
     public MainFrame() {
 
         Window();
         MenuBar();
         EditorArea();
+        Explorer();
 
         setVisible(true);
     }
@@ -58,17 +63,21 @@ public class MainFrame extends JFrame {
         Editor editor = new Editor();
         JScrollPane scrollPane = EditorScrollPane(editor);
         String title = "Untitled-" + fileCount;
-        JPanel explorerHeader = new JPanel(new BorderLayout());
-        JLabel explorerTitle = new JLabel("EXPLORER");
-        JButton openFolder = new JButton("Open Folder");
 
         tabbedPane.addTab(title, scrollPane);
         TabHeader(scrollPane, title);
         tabbedPane.setSelectedComponent(scrollPane);
         editor.requestFocusInWindow();
+    }
+
+    private void Explorer() {
 
         explorerPanel = new JPanel(new BorderLayout());
         explorerPanel.setPreferredSize(new Dimension(220, 0));
+
+        JPanel explorerHeader = new JPanel(new BorderLayout());
+        JLabel explorerTitle = new JLabel("EXPLORER");
+        JButton openFolder = new JButton("Open Folder");
 
         explorerTitle.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
 
@@ -79,10 +88,79 @@ public class MainFrame extends JFrame {
 
         explorerHeader.add(explorerTitle, BorderLayout.NORTH);
         explorerHeader.add(folderName, BorderLayout.CENTER);
+
+        fileTree = new JTree(new DefaultMutableTreeNode("No Folder Opened"));
+        fileTree.setRootVisible(true);
+        fileTree.setShowsRootHandles(true);
+
+        fileTree.setCellRenderer(new DefaultTreeCellRenderer() {
+
+            public Component getTreeCellRendererComponent(
+                JTree tree, Object value, boolean selected,
+                boolean expanded, boolean leaf, int row, boolean focus
+            ) {
+                super.getTreeCellRendererComponent( tree, value, selected, expanded, leaf, row, focus);
+
+                DefaultMutableTreeNode node = (DefaultMutableTreeNode) value;
+
+                if (node.getUserObject() instanceof File) {
+                    File file = (File) node.getUserObject();
+                    setText(file.getName());
+                }
+
+                return this;
+            }
+        });
+
+        fileTree.addMouseListener(new MouseAdapter() {
+            
+            public void mouseClicked(MouseEvent e) {
+
+                if (e.getClickCount() == 2) {
+
+                    TreePath path = fileTree.getPathForLocation(e.getX(), e.getY());
+
+                    if (path == null) return;
+
+                    DefaultMutableTreeNode node = (DefaultMutableTreeNode) path.getLastPathComponent();
+
+                    if (node.getUserObject() instanceof File) {
+
+                        File file = (File) node.getUserObject();
+
+                        if (file.isFile()) {
+                            openFile(file);
+                        }
+                    }
+                }
+            }
+        });
+
         explorerPanel.add(explorerHeader, BorderLayout.NORTH);
+        explorerPanel.add(new JScrollPane(fileTree), BorderLayout.CENTER);
         explorerPanel.add(openFolder, BorderLayout.SOUTH);
 
         add(explorerPanel, BorderLayout.WEST);
+    }
+
+    private void addFiles(DefaultMutableTreeNode node, File folder) {
+
+        File[] files = folder.listFiles();
+
+        if (files == null) return;
+
+        Arrays.sort(files, Comparator.comparing(File::isFile).thenComparing(File::getName, String.CASE_INSENSITIVE_ORDER));
+
+        for (File file : files) {
+
+            DefaultMutableTreeNode child = new DefaultMutableTreeNode(file);
+
+            node.add(child);
+
+            if (file.isDirectory()) {
+                addFiles(child, file);
+            }
+        }
     }
 
     private void TabHeader(JScrollPane scrollPane, String title) {
@@ -104,7 +182,6 @@ public class MainFrame extends JFrame {
         tabHeader.add(closeButton);
         tabbedPane.setTabComponentAt(index, tabHeader);
     }
-
 
     private void closeTab(JScrollPane scrollPane) {
 
@@ -133,11 +210,14 @@ public class MainFrame extends JFrame {
 
         JFileChooser chooser = new JFileChooser();
 
-        if (chooser.showOpenDialog(this) != JFileChooser.APPROVE_OPTION) {
-            return;
-        }
+        if (chooser.showOpenDialog(this) != JFileChooser.APPROVE_OPTION) return;
 
-        File file = chooser.getSelectedFile();
+        openFile(chooser.getSelectedFile());
+    }
+
+    private void openFile(File file) {
+
+        if (file == null || !file.isFile()) return;
 
         try {
 
@@ -159,13 +239,27 @@ public class MainFrame extends JFrame {
     }
 
     private void openFolder() {
+
         JFileChooser chooser = new JFileChooser();
-        File folder = chooser.getSelectedFile();
 
         chooser.setFileSelectionMode(JFileChooser.DIRECTORIES_ONLY);
+
         if (chooser.showOpenDialog(this) != JFileChooser.APPROVE_OPTION) return;
+
+        File folder = chooser.getSelectedFile();
+
+        if (folder == null || !folder.isDirectory()) return;
+
         folderName.setText(folder.getName());
+
+        DefaultMutableTreeNode root = new DefaultMutableTreeNode(folder);
+
+        addFiles(root, folder);
+
+        fileTree.setModel(new DefaultTreeModel(root));
+        fileTree.expandRow(0);
     }
+
     public static void main(String[] args) {
 
         SwingUtilities.invokeLater(MainFrame::new);
