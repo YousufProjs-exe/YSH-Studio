@@ -15,6 +15,7 @@ public class MainFrame extends JFrame {
     JPanel explorerPanel;
     JLabel folderName;
     JTree fileTree;
+    File workspace;
 
     public MainFrame() {
 
@@ -26,7 +27,7 @@ public class MainFrame extends JFrame {
         setVisible(true);
     }
 
-    private void Window() {
+    private void Window() { 
 
         setTitle("YSH Studio");
         setSize(1100, 700);
@@ -78,13 +79,18 @@ public class MainFrame extends JFrame {
         JPanel explorerHeader = new JPanel(new BorderLayout());
         JLabel explorerTitle = new JLabel("EXPLORER");
         JButton openFolder = new JButton("Open Folder");
+        JButton newFile = new JButton("New File");
+        JPanel exploreButtons = new JPanel(new GridLayout(1, 2));
+
+        openFolder.addActionListener(e -> openFolder());
+        newFile.addActionListener(e -> createFile());
+        exploreButtons.add(openFolder);
+        exploreButtons.add(newFile);
 
         explorerTitle.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
 
         folderName = new JLabel("No Folder Opened");
         folderName.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
-
-        openFolder.addActionListener(e -> openFolder());
 
         explorerHeader.add(explorerTitle, BorderLayout.NORTH);
         explorerHeader.add(folderName, BorderLayout.CENTER);
@@ -138,7 +144,7 @@ public class MainFrame extends JFrame {
 
         explorerPanel.add(explorerHeader, BorderLayout.NORTH);
         explorerPanel.add(new JScrollPane(fileTree), BorderLayout.CENTER);
-        explorerPanel.add(openFolder, BorderLayout.SOUTH);
+        explorerPanel.add(exploreButtons, BorderLayout.SOUTH);
 
         add(explorerPanel, BorderLayout.WEST);
     }
@@ -238,29 +244,54 @@ public class MainFrame extends JFrame {
         }
     }
 
-    private void openFolder() {
-
+    private void openFolder(){
+        
         JFileChooser chooser = new JFileChooser();
-
         chooser.setFileSelectionMode(JFileChooser.DIRECTORIES_ONLY);
+        if(chooser.showOpenDialog(this) != JFileChooser.APPROVE_OPTION) return;
+        workspace = chooser.getSelectedFile();
+        if(workspace == null || !workspace.isDirectory()) return;
+        folderName.setText(workspace.getName());
+        updateExplorer();
+    }
 
-        if (chooser.showOpenDialog(this) != JFileChooser.APPROVE_OPTION) return;
+    private void updateExplorer() {
 
-        File folder = chooser.getSelectedFile();
-
-        if (folder == null || !folder.isDirectory()) return;
-
-        folderName.setText(folder.getName());
-
-        DefaultMutableTreeNode root = new DefaultMutableTreeNode(folder);
-
-        addFiles(root, folder);
-
+        DefaultMutableTreeNode root = new DefaultMutableTreeNode(workspace);
+        addFiles(root, workspace);
         fileTree.setModel(new DefaultTreeModel(root));
         fileTree.expandRow(0);
     }
 
-    public static void main(String[] args) {
+    private void createFile(){
+        if(workspace == null) return;
+        DefaultMutableTreeNode node = (DefaultMutableTreeNode) fileTree.getLastSelectedPathComponent();
+        File folder = workspace;
+        if ( node != null && node.getUserObject() instanceof File) {
+            File selected = (File) node.getUserObject();
+            folder = selected.isDirectory() ? selected : selected.getParentFile();
+        }
+        String name= JOptionPane.showInputDialog(this, "File Name:");
+        if(name == null || name.trim().isEmpty()) return;
+
+        File file = new File(folder, name.trim());
+
+        try {
+            if (!file.getCanonicalFile().getParentFile().equals(folder.getCanonicalFile())) return; 
+            if ( file.exists()) {
+                JOptionPane.showMessageDialog(this, "File already exists.", "Error", JOptionPane.ERROR_MESSAGE);
+                return;
+            }
+            if (file.createNewFile()) {
+                updateExplorer();
+            } 
+        }
+        catch (Exception e) {
+            JOptionPane.showMessageDialog(this, "Could not create file:\n" + e.getMessage(), "Create File Error", JOptionPane.ERROR_MESSAGE);
+        }
+    }
+
+    public static void main(String args[]) {
 
         SwingUtilities.invokeLater(MainFrame::new);
     }
