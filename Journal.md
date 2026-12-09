@@ -20,9 +20,9 @@ Day 4
 - Changed Font 
 - Decreased Font size -2 
 - changed closeButton 
+- main page 
 
 to add 
 ctrl n to untiled file creation 
 main window 
-main page 
 main file msg 

@@ -56,12 +56,13 @@ public class MainFrame extends JFrame {
     private void EditorArea() {
         tabbedPane = new JTabbedPane();
         add(tabbedPane, BorderLayout.CENTER);
-        addNewTab();
+        tabbedPane.addTab("Welcome", new HomePage(this::addNewTab, this::openFile, this::openFolder));
     }
 
     private void addNewTab() {
         fileCount++;
         addEditorTab(new Editor(), "Untitled-" + fileCount);
+        // addEditorTab(new Editor(), "Welcome");
     }
 
     private void addEditorTab(Editor editor, String title) {
@@ -186,9 +187,9 @@ public class MainFrame extends JFrame {
     }
 
     private Editor getCurrentEditor() {
-        JScrollPane scrollPane = (JScrollPane) tabbedPane.getSelectedComponent();
-        if (scrollPane == null) return null;
-        return (Editor) scrollPane.getViewport().getView();
+        Component selected = tabbedPane.getSelectedComponent();
+        if(!(selected instanceof JScrollPane)) return null;
+        return (Editor) ((JScrollPane) selected).getViewport().getView();
     }
 
     private void saveFile() {
