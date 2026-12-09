@@ -12,3 +12,14 @@ Day 3
 - Removed "+" to create new tabs 
 - Added FileSystem 
 - Added File Explorer 
+
+Day 4 
+- Added creation of file 
+- Save 
+- Save As 
+
+to add 
+ctrl n to untiled file creation 
+main window 
+main page 
+main file msg 
