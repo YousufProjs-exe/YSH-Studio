@@ -17,6 +17,9 @@ Day 4
 - Added creation of file 
 - Save 
 - Save As 
+- Changed Font 
+- Decreased Font size -2 
+- changed closeButton 
 
 to add 
 ctrl n to untiled file creation 

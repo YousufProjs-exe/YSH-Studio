@@ -145,7 +145,8 @@ public class MainFrame extends JFrame {
         JPanel tabHeader = new JPanel(new FlowLayout(FlowLayout.LEFT, 6, 0));
         tabHeader.setOpaque(false);
         JLabel tabTitle = new JLabel(title);
-        JButton closeButton = new JButton("X");
+        // JButton closeButton = new JButton("X");
+        JButton closeButton = new JButton("\u00D7");
         int index = tabbedPane.indexOfComponent(scrollPane);
 
         closeButton.setFont(new Font("Arial", Font.PLAIN, 16));
