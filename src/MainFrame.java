@@ -36,22 +36,26 @@ public class MainFrame extends JFrame {
         JMenuBar menuBar = new JMenuBar();
         JMenu fileMenu = new JMenu("File");
         JMenuItem openItem = new JMenuItem("Open");
+        JMenuItem closeItem = new JMenuItem("Close Tab");
         // JMenuItem newItem = new JMenuItem("New");
         JMenuItem newItem = new JMenuItem("New File");
         JMenuItem saveItem = new JMenuItem("Save");
         JMenuItem saveAsItem = new JMenuItem("Save As");
 
         openItem.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_O, InputEvent.CTRL_DOWN_MASK));
+        closeItem.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_W, InputEvent.CTRL_DOWN_MASK));
         newItem.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_N, InputEvent.CTRL_DOWN_MASK));
         saveItem.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_S, InputEvent.CTRL_DOWN_MASK));
         saveAsItem.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_S, InputEvent.CTRL_DOWN_MASK | InputEvent.SHIFT_DOWN_MASK));
 
         openItem.addActionListener(e -> openFile());
+        closeItem.addActionListener(e -> closeCurrentTab());
         saveItem.addActionListener(e -> saveFile());
         newItem.addActionListener(e -> addNewTab());
         saveAsItem.addActionListener(e -> saveFileAs());
 
         fileMenu.add(openItem);
+        fileMenu.add(closeItem);
         fileMenu.add(newItem);
         fileMenu.add(saveItem);
         fileMenu.add(saveAsItem);
@@ -199,6 +203,13 @@ public class MainFrame extends JFrame {
         Editor editor = new Editor();
         if (!FileManager.load(this, editor, file)) return;
         addEditorTab(editor, file.getName());
+    }
+
+    private void closeCurrentTab() {
+        Component selected = tabbedPane.getSelectedComponent();
+        if(selected instanceof JScrollPane) {
+            closeTab((JScrollPane) selected);
+        }
     }
 
     private Editor getCurrentEditor() {
