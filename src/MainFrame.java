@@ -275,7 +275,10 @@ public class MainFrame extends JFrame {
                 JOptionPane.showMessageDialog(this, "File already exists.", "Error", JOptionPane.ERROR_MESSAGE);
                 return;
             }
-            if (file.createNewFile()) updateExplorer();
+            if (file.createNewFile()) {
+                updateExplorer();
+                openFile(file);
+            }
         }
         catch (Exception e) {
             JOptionPane.showMessageDialog(this, "Could not create file:\n" + e.getMessage(), "Create File Error", JOptionPane.ERROR_MESSAGE);
