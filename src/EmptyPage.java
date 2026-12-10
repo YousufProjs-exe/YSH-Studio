@@ -1,20 +1,26 @@
+
 import javax.swing.*;
 import java.awt.*;
 
 public class EmptyPage extends JPanel{ 
 
     public EmptyPage(Runnable newFile, Runnable openFile, Runnable openFolder) { 
-        setLayout(new GridLayout());
+        setLayout(new GridBagLayout());
         setBackground(new Color(18, 18, 18));
 
         JPanel content = new JPanel();
         content.setLayout(new BoxLayout(content, BoxLayout.Y_AXIS));
         content.setOpaque(false);
 
-        JLabel logo = new JLabel("YSH"); 
-        logo.setFont(new Font("Menlo", Font.BOLD, 110));
-        logo.setForeground(new Color(25, 25, 25));
+        JLabel logo = new JLabel("YSH Studio"); 
+        logo.setFont(new Font("Menlo", Font.BOLD, 140));
+        logo.setForeground(new Color(12, 12, 12));
         logo.setAlignmentX(Component.CENTER_ALIGNMENT);
+
+        JLabel subtitle = new JLabel("with YSH - Shell and Terminal");
+        subtitle.setFont(new Font("Monospace", Font.PLAIN, 16));
+        subtitle.setForeground(new Color(110, 110,110 ));
+        subtitle.setAlignmentX(Component.CENTER_ALIGNMENT);
 
         JPanel actions = new JPanel();
         actions.setLayout(new BoxLayout(actions, BoxLayout.Y_AXIS));
@@ -25,7 +31,9 @@ public class EmptyPage extends JPanel{
         addAction(actions, "Open Folder", "Ctrl + K  Ctrl + O", openFolder);
 
         content.add(logo);
-        content.add(Box.createVerticalStrut(30));
+        content.add(Box.createVerticalStrut(5));
+        content.add(subtitle);
+        content.add(Box.createVerticalStrut(45));
         content.add(actions);
 
         add(content);
@@ -55,6 +63,5 @@ public class EmptyPage extends JPanel{
 
         panel.add(row);
         panel.add(Box.createVerticalStrut(10));
-        
     }
 }
