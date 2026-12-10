@@ -53,6 +53,7 @@ public class EmptyPage extends JPanel{
         button.setContentAreaFilled(false);
         // button.setVerticalAlignment(SwingConstants.RIGHT);
         button.setHorizontalAlignment(SwingConstants.LEFT); 
+        button.addActionListener(e -> action.run());
 
         JLabel shortcutLabel = new JLabel(shortcut);
         shortcutLabel.setFont(new Font("Menlo", Font.PLAIN, 11));
