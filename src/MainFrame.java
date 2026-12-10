@@ -9,6 +9,8 @@ import java.util.Comparator;
 public class MainFrame extends JFrame {
     JTabbedPane tabbedPane;
     JPanel explorerPanel;
+    JPanel editorArea;
+    CardLayout editorLayout;
     JLabel folderName;
     JTree fileTree;
     File workspace;
@@ -54,9 +56,15 @@ public class MainFrame extends JFrame {
     }
 
     private void EditorArea() {
+        editorLayout = new  CardLayout();
+        editorArea = new JPanel(editorLayout); 
         tabbedPane = new JTabbedPane();
-        add(tabbedPane, BorderLayout.CENTER);
-        tabbedPane.addTab("Welcome", new HomePage(this::addNewTab, this::openFile, this::openFolder));
+
+        editorArea.add(new EmptyPage(this::addNewTab, this::openFile, this::openFolder), "empty");
+        editorArea.add(tabbedPane, "editors");
+        add(editorArea, BorderLayout.CENTER);
+        editorLayout.show(editorArea, "empty");
+
     }
 
     private void addNewTab() {
@@ -71,6 +79,7 @@ public class MainFrame extends JFrame {
         TabHeader(scrollPane, title);
         tabbedPane.setSelectedComponent(scrollPane);
         editor.requestFocusInWindow();
+        editorLayout.show(editorArea, "editors");
     }
 
     private void Explorer() {
@@ -165,7 +174,9 @@ public class MainFrame extends JFrame {
     private void closeTab(JScrollPane scrollPane) {
         int index = tabbedPane.indexOfComponent(scrollPane);
         if (index != -1) tabbedPane.removeTabAt(index);
-        if (tabbedPane.getTabCount() == 0) addNewTab();
+        if (tabbedPane.getTabCount() == 0) {
+            editorLayout.show(editorArea, "empty");
+        }
     }
 
     private JScrollPane EditorScrollPane(Editor editor) {
