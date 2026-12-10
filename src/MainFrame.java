@@ -200,6 +200,17 @@ public class MainFrame extends JFrame {
     }
 
     private void openFile(File file) {
+        for (int i = 0; i < tabbedPane.getTabCount(); i++) {
+            JScrollPane scrollPane = (JScrollPane) tabbedPane.getComponentAt(i);
+            Editor editor = (Editor) scrollPane.getViewport().getView();
+
+            if (editor.getFile() != null && editor.getFile().getAbsoluteFile().equals(file.getAbsoluteFile())) {
+                tabbedPane.setSelectedIndex(i);
+                editorLayout.show(editorArea, "editors");
+                return;
+            }
+        }
+
         Editor editor = new Editor();
         if (!FileManager.load(this, editor, file)) return;
         addEditorTab(editor, file.getName());
