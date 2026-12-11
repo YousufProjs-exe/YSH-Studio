@@ -47,6 +47,7 @@ public class MainFrame extends JFrame {
         JMenuItem saveItem = new JMenuItem("Save");
         JMenuItem saveAllItem = new JMenuItem("Save All");
         JMenuItem saveAsItem = new JMenuItem("Save As");
+        JMenuItem exit = new JMenuItem("Exit"); 
 
         // shortcuts 
         openItem.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_O, InputEvent.CTRL_DOWN_MASK));
@@ -55,6 +56,7 @@ public class MainFrame extends JFrame {
         saveItem.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_S, InputEvent.CTRL_DOWN_MASK));
         saveAllItem.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_S, InputEvent.CTRL_DOWN_MASK | InputEvent.ALT_DOWN_MASK));
         saveAsItem.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_S, InputEvent.CTRL_DOWN_MASK | InputEvent.SHIFT_DOWN_MASK));
+        exit.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_Q, InputEvent.CTRL_DOWN_MASK));
 
         // listeners 
         openItem.addActionListener(e -> openFile());
@@ -63,6 +65,7 @@ public class MainFrame extends JFrame {
         saveAllItem.addActionListener(e -> saveAll());
         newItem.addActionListener(e -> addNewTab());
         saveAsItem.addActionListener(e -> saveFileAs());
+        exit.addActionListener(e -> closeStudio());  
 
         // actually to menu 
         fileMenu.add(openItem);
@@ -71,6 +74,8 @@ public class MainFrame extends JFrame {
         fileMenu.add(saveItem);
         fileMenu.add(saveAllItem);
         fileMenu.add(saveAsItem);
+        fileMenu.addSeparator();
+        fileMenu.add(exit);
         menuBar.add(fileMenu);
         setJMenuBar(menuBar);
     }
@@ -404,6 +409,12 @@ public class MainFrame extends JFrame {
         JPanel header = (JPanel) tabbedPane.getTabComponentAt(index);
         JLabel label = (JLabel) header.getComponent(0);
         label.setText(title + "*");
+    }
+
+    private void closeStudio () {
+        int choice = JOptionPane.showConfirmDialog(this, "Sure to exit YSH Studio?", "Exit YSH Studio", JOptionPane.YES_NO_CANCEL_OPTION);
+
+        if (  choice == JOptionPane.YES_OPTION) System.exit(0);
     }
 
     public static void main(String args[]) {
