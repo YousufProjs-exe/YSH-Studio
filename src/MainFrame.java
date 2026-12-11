@@ -34,31 +34,41 @@ public class MainFrame extends JFrame {
     }
 
     private void MenuBar() { 
+        // bar 
         JMenuBar menuBar = new JMenuBar();
         JMenu fileMenu = new JMenu("File");
+
+        // items
         JMenuItem openItem = new JMenuItem("Open");
         JMenuItem closeItem = new JMenuItem("Close Tab");
         // JMenuItem newItem = new JMenuItem("New");
         JMenuItem newItem = new JMenuItem("New File");
         JMenuItem saveItem = new JMenuItem("Save");
+        JMenuItem saveAllItem = new JMenuItem("Save All");
         JMenuItem saveAsItem = new JMenuItem("Save As");
 
+        // shortcuts 
         openItem.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_O, InputEvent.CTRL_DOWN_MASK));
         closeItem.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_W, InputEvent.CTRL_DOWN_MASK));
         newItem.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_N, InputEvent.CTRL_DOWN_MASK));
         saveItem.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_S, InputEvent.CTRL_DOWN_MASK));
+        saveAllItem.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_S, InputEvent.CTRL_DOWN_MASK | InputEvent.ALT_DOWN_MASK));
         saveAsItem.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_S, InputEvent.CTRL_DOWN_MASK | InputEvent.SHIFT_DOWN_MASK));
 
+        // listeners 
         openItem.addActionListener(e -> openFile());
         closeItem.addActionListener(e -> closeCurrentTab());
         saveItem.addActionListener(e -> saveFile());
+        saveAllItem.addActionListener(e -> saveAll());
         newItem.addActionListener(e -> addNewTab());
         saveAsItem.addActionListener(e -> saveFileAs());
 
+        // actually to menu 
         fileMenu.add(openItem);
         fileMenu.add(closeItem);
         fileMenu.add(newItem);
         fileMenu.add(saveItem);
+        fileMenu.add(saveAllItem);
         fileMenu.add(saveAsItem);
         menuBar.add(fileMenu);
         setJMenuBar(menuBar);
@@ -259,6 +269,28 @@ public class MainFrame extends JFrame {
 
     private void saveFile() {
         save(false);
+    }
+
+    private  void saveAll() {
+        for(int i = 0; i < tabbedPane.getTabCount(); i++) {
+            JScrollPane scrollPane = (JScrollPane) tabbedPane.getComponentAt(i);
+            Editor editor = (Editor) scrollPane.getViewport().getView();
+
+            // if(!Boolean.TRUE.equals(editor.getClientProperty("modified"))) break;
+            if(!Boolean.TRUE.equals(editor.getClientProperty("modified"))) continue;
+            if (!FileManager.save(this, editor) ) return ;
+
+            editor.putClientProperty("modified", false);
+            // editor.putClientProperty("modified", true);
+
+            String title = editor.getFile().getName();
+            editor.putClientProperty("tabTitle", title);
+            tabbedPane.setTitleAt(i, title);
+            TabHeader(scrollPane, title);
+
+        }
+
+        if  (workspace != null  ) updateExplorer();
     }
 
     private void saveFileAs() {
