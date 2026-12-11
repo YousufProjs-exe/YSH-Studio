@@ -1,4 +1,5 @@
 ﻿import javax.swing.*;
+import javax.swing.event.*;
 import java.awt.*;
 import java.awt.event.*;
 import java.io.File;
@@ -32,7 +33,7 @@ public class MainFrame extends JFrame {
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
     }
 
-    private void MenuBar() {
+    private void MenuBar() { 
         JMenuBar menuBar = new JMenuBar();
         JMenu fileMenu = new JMenu("File");
         JMenuItem openItem = new JMenuItem("Open");
@@ -85,6 +86,18 @@ public class MainFrame extends JFrame {
         JScrollPane scrollPane = EditorScrollPane(editor);
         tabbedPane.addTab(title, scrollPane);
         TabHeader(scrollPane, title);
+        editor.putClientProperty("tabTitle", title);
+        editor.getDocument().addDocumentListener(new DocumentListener() {
+            public void insertUpdate(DocumentEvent e) {
+                markModified(editor);
+            }
+            public void removeUpdate(DocumentEvent e) {
+                markModified(editor);
+            }
+            public void changedUpdate(DocumentEvent e) {
+                markModified(editor);
+            }
+        });
         tabbedPane.setSelectedComponent(scrollPane);
         editor.requestFocusInWindow();
         editorLayout.show(editorArea, "editors");
@@ -250,6 +263,7 @@ public class MainFrame extends JFrame {
         if (index == -1) return;
 
         String title = editor.getFile().getName();
+        editor.putClientProperty("tabTitle", title);
         tabbedPane.setTitleAt(index, title);
         TabHeader(scrollPane, title);
 
@@ -305,6 +319,21 @@ public class MainFrame extends JFrame {
         catch (Exception e) {
             JOptionPane.showMessageDialog(this, "Could not create file:\n" + e.getMessage(), "Create File Error", JOptionPane.ERROR_MESSAGE);
         }
+    }
+
+    private void markModified(Editor editor) {
+        JScrollPane scrollPane = (JScrollPane) SwingUtilities.getAncestorOfClass(JScrollPane.class, editor); 
+        if(scrollPane == null ) return; 
+
+        int index = tabbedPane.indexOfComponent(scrollPane); 
+        if (index == -1) return; 
+
+        String title = (String) editor.getClientProperty("tabTitle"); 
+        if(title == null) return;
+
+        JPanel header = (JPanel) tabbedPane.getTabComponentAt(index);
+        JLabel label = (JLabel) header.getComponent(0); 
+        label.setText(title + "*");
     }
 
     public static void main(String args[]) {
