@@ -185,7 +185,7 @@ public class MainFrame extends JFrame {
 
     private void TabShortcut()  {
         for ( int i = 1; i <= 9; i++) {
-            int number = 1;
+            int number = i;
 
             getRootPane().getInputMap(JComponent.WHEN_IN_FOCUSED_WINDOW).put(KeyStroke.getKeyStroke(KeyEvent.VK_1 + i -1, InputEvent.CTRL_DOWN_MASK), "tab" + i ); // hardest logic so far Studio - 1:43am 12/12/26
             getRootPane().getActionMap().put("tab" + i, new AbstractAction() {
