@@ -20,6 +20,7 @@ public class MainFrame extends JFrame {
     public MainFrame() {
         Window();
         MenuBar();
+        TabShortcut();
         EditorArea();
         Explorer();
         setVisible(true);
@@ -179,6 +180,25 @@ public class MainFrame extends JFrame {
             DefaultMutableTreeNode child = new DefaultMutableTreeNode(file);
             node.add(child);
             if (file.isDirectory()) addFiles(child, file);
+        }
+    }
+
+    private void TabShortcut()  {
+        for ( int i = 1; i <= 9; i++) {
+            int number = 1;
+
+            getRootPane().getInputMap(JComponent.WHEN_IN_FOCUSED_WINDOW).put(KeyStroke.getKeyStroke(KeyEvent.VK_1 + i -1, InputEvent.CTRL_DOWN_MASK), "tab" + i ); // hardest logic so far Studio - 1:43am 12/12/26
+            getRootPane().getActionMap().put("tab" + i, new AbstractAction() {
+                public void actionPerformed(java.awt.event.ActionEvent e )  {
+                    int index = number == 9 ? tabbedPane.getTabCount() - 1 : number - 1;
+
+                    if(index >= 0 && index < tabbedPane.getTabCount()){   
+                        tabbedPane.setSelectedIndex(index);
+                        editorLayout.show(editorArea, "editors");
+                        tabbedPane.getSelectedComponent().requestFocusInWindow();
+                    }
+                }
+            });
         }
     }
 
