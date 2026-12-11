@@ -81,15 +81,22 @@ public class MainFrame extends JFrame {
     }
 
     private void EditorArea() {
-        editorLayout = new  CardLayout();
-        editorArea = new JPanel(editorLayout); 
+        editorLayout = new CardLayout();
+        editorArea = new JPanel(editorLayout);
         tabbedPane = new JTabbedPane();
 
         editorArea.add(new EmptyPage(this::addNewTab, this::openFile, this::openFolder), "empty");
         editorArea.add(tabbedPane, "editors");
-        add(editorArea, BorderLayout.CENTER);
-        editorLayout.show(editorArea, "empty");
 
+        add(editorArea, BorderLayout.CENTER);
+
+        JScrollPane welcome = new JScrollPane(  new HomePage(this::addNewTab, this::openFile, this::openFolder)  );
+        welcome.setBorder(null);
+
+        tabbedPane.addTab("Welcome", welcome);
+        TabHeader(welcome, "Welcome");
+
+        editorLayout.show(editorArea, "editors");
     }
 
     private void addNewTab() {
@@ -228,32 +235,45 @@ public class MainFrame extends JFrame {
     }
 
     private void closeTab(JScrollPane scrollPane) {
-        Editor editor = (Editor) scrollPane.getViewport().getView();
-        
-        if (Boolean.TRUE.equals(editor.getClientProperty("modified"))) {
-            int choice = JOptionPane.showConfirmDialog(
-                this,
-                "Yo save the file, its unsaved or close anyway",
-                "Unsaved Changes",
-                JOptionPane.YES_NO_OPTION
-            );
-        
-            if (choice != JOptionPane.YES_OPTION) return;
+        Component view = scrollPane.getViewport().getView();
+
+        if (view instanceof Editor) {
+            Editor editor = (Editor) view;
+
+            if (Boolean.TRUE.equals(editor.getClientProperty("modified"))) {
+                int choice = JOptionPane.showConfirmDialog(
+                    this,
+                    "Yo save the file, its unsaved or close anyway",
+                    "Unsaved Changes",
+                    JOptionPane.YES_NO_OPTION
+                );
+
+                if (choice != JOptionPane.YES_OPTION) return;
+            }
         }
-    
+
         int index = tabbedPane.indexOfComponent(scrollPane);
-        // int pos = tabbedPane.indexAtLocation(index, index);
         if (index != -1) tabbedPane.removeTabAt(index);
-    
+
         if (tabbedPane.getTabCount() == 0) {
             editorLayout.show(editorArea, "empty");
         }
     }
 
     private JScrollPane EditorScrollPane(Editor editor) {
+        JPanel editorPanel = new JPanel(new BorderLayout());
+
         JScrollPane scrollPane = new JScrollPane(editor);
         scrollPane.setBorder(null);
         scrollPane.setRowHeaderView(new Gutter(editor));
+
+        JPanel statusBar = new JPanel();
+        statusBar.setPreferredSize(new Dimension(0, 24));
+        statusBar.setBackground(new Color(0, 122, 204));
+
+        editorPanel.add(scrollPane, BorderLayout.CENTER);
+        editorPanel.add(statusBar, BorderLayout.SOUTH);
+
         return scrollPane;
     }
 
@@ -265,7 +285,9 @@ public class MainFrame extends JFrame {
     private void openFile(File file) {
         for (int i = 0; i < tabbedPane.getTabCount(); i++) {
             JScrollPane scrollPane = (JScrollPane) tabbedPane.getComponentAt(i);
-            Editor editor = (Editor) scrollPane.getViewport().getView();
+            Component view = scrollPane.getViewport().getView();
+            if (!(view instanceof Editor)) continue;
+            Editor editor = (Editor) view;
 
             if (editor.getFile() != null && editor.getFile().getAbsoluteFile().equals(file.getAbsoluteFile())) {
                 tabbedPane.setSelectedIndex(i);
