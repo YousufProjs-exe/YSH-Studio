@@ -11,6 +11,7 @@ public class MainFrame extends JFrame {
     JTabbedPane tabbedPane;
     JPanel explorerPanel;
     JPanel editorArea;
+    JPanel toolbar;
     CardLayout editorLayout;
     JLabel folderName;
     JTree fileTree;
@@ -23,6 +24,7 @@ public class MainFrame extends JFrame {
         TabShortcut();
         EditorArea();
         Explorer();
+        Toolbar();
         setVisible(true);
     }
 
@@ -32,6 +34,14 @@ public class MainFrame extends JFrame {
         setMinimumSize(new Dimension(800, 500));
         setLocationRelativeTo(null);
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+    }
+
+    private void Toolbar() {
+        toolbar = new JPanel(new BorderLayout());
+        toolbar.setPreferredSize(new Dimension(0, 30));
+        toolbar.setBackground(getForeground());
+
+        add(toolbar, BorderLayout.SOUTH);
     }
 
     private void MenuBar() { 
@@ -273,6 +283,10 @@ public class MainFrame extends JFrame {
 
         editorPanel.add(scrollPane, BorderLayout.CENTER);
         editorPanel.add(statusBar, BorderLayout.SOUTH);
+
+        editorPanel.putClientProperty("editor", editor);
+        // editorPanel.putClientProperty("scrollPane", statusBar);
+        editorPanel.putClientProperty("scrollPane", scrollPane);
 
         return scrollPane;
     }
