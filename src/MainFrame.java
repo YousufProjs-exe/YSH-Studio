@@ -112,6 +112,25 @@ public class MainFrame extends JFrame {
         fileMenu.addSeparator();
         fileMenu.add(exit);
         menuBar.add(fileMenu);
+
+        JMenu appearancMenu = new JMenu("Appearance");
+        JMenu themeMenu = new JMenu("Theme");
+
+        JMenuItem darkTheme = new JMenuItem("Dark");
+        JMenuItem pinkTheme = new JMenuItem("Pink");
+        JMenuItem gruvboxTheme = new JMenuItem("Gruvbox Ligth");  //vim inspired 
+
+        darkTheme.addActionListener(e -> ChangeTheme(0));
+        pinkTheme.addActionListener(e -> ChangeTheme(1));
+        gruvboxTheme.addActionListener(e -> ChangeTheme(2));
+
+        themeMenu.add(darkTheme);
+        themeMenu.add(pinkTheme);
+        themeMenu.add(gruvboxTheme);
+
+        appearancMenu.add(themeMenu);
+        menuBar.add(appearancMenu);
+
         setJMenuBar(menuBar);
     }
 
@@ -164,20 +183,40 @@ public class MainFrame extends JFrame {
     private void Explorer() {
         explorerPanel = new JPanel(new BorderLayout());
         explorerPanel.setPreferredSize(new Dimension(220, 0));
+        explorerPanel.setBackground(Themes.panel);
+        explorerPanel.setBorder(BorderFactory.createMatteBorder(0, 0, 0, 1, Themes.border));
 
         JPanel explorerHeader = new JPanel(new BorderLayout());
+        explorerHeader.setBackground(Themes.panel);
+
         JLabel explorerTitle = new JLabel("EXPLORER");
+        explorerTitle.setForeground(Themes.secondary);
+        explorerTitle.setFont(new Font("Menlo", Font.BOLD, 11));
+
         JButton openFolder = new JButton("Open Folder");
         JButton newFile = new JButton("New File");
-        JPanel exploreButtons = new JPanel(new GridLayout(1, 2));
+        JPanel exploreButtons = new JPanel(new GridLayout(1, 2, 5, 0));
+        exploreButtons.setBackground(Themes.panel);
+        exploreButtons.setBorder(BorderFactory.createEmptyBorder(5, 5, 5, 5));
 
         openFolder.addActionListener(e -> openFolder());
         newFile.addActionListener(e -> createFile());
+
+        for (JButton button : new JButton[]{openFolder, newFile}) {
+            button.setBackground(Themes.panel);
+            button.setForeground(Themes.foreground);
+            button.setFont(new Font("Menlo", Font.PLAIN, 11));
+            button.setFocusPainted(false);
+            button.setBorder(BorderFactory.createLineBorder(Themes.border));
+        }
+
         exploreButtons.add(openFolder);
         exploreButtons.add(newFile);
 
-        explorerTitle.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
+        explorerTitle.setBorder(BorderFactory.createEmptyBorder(12, 10, 10, 10));
         folderName = new JLabel("No Folder Opened");
+        folderName.setForeground(Themes.foreground);
+        folderName.setFont(new Font("Menlo", Font.PLAIN, 12));
         folderName.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
 
         explorerHeader.add(explorerTitle, BorderLayout.NORTH);
@@ -186,14 +225,29 @@ public class MainFrame extends JFrame {
         fileTree = new JTree(new DefaultMutableTreeNode("No Folder Opened"));
         fileTree.setRootVisible(true);
         fileTree.setShowsRootHandles(true);
+        fileTree.setBackground(Themes.panel);
+        fileTree.setForeground(Themes.foreground);
+        fileTree.setFont(new Font("Menlo", Font.PLAIN, 12));
+        fileTree.setRowHeight(24);
+        fileTree.setBorder(BorderFactory.createEmptyBorder(5, 5, 5, 5));
+
         fileTree.setCellRenderer(new DefaultTreeCellRenderer() {
             public Component getTreeCellRendererComponent(JTree tree, Object value, boolean selected,
                 boolean expanded, boolean leaf, int row, boolean focus) {
                 super.getTreeCellRendererComponent(tree, value, selected, expanded, leaf, row, focus);
+
                 DefaultMutableTreeNode node = (DefaultMutableTreeNode) value;
+
                 if (node.getUserObject() instanceof File) {
                     setText(((File) node.getUserObject()).getName());
                 }
+
+                setBackgroundNonSelectionColor(Themes.panel);
+                setTextNonSelectionColor(Themes.foreground);
+                setBackgroundSelectionColor(Themes.selection);
+                setTextSelectionColor(Themes.foreground);
+                setBorderSelectionColor(Themes.accent);
+
                 return this;
             }
         });
@@ -211,11 +265,18 @@ public class MainFrame extends JFrame {
             }
         });
 
+        JScrollPane treeScroll = new JScrollPane(fileTree);
+        treeScroll.setBorder(null);
+        treeScroll.getViewport().setBackground(Themes.panel);
+        treeScroll.setBackground(Themes.panel);
+
         explorerPanel.add(explorerHeader, BorderLayout.NORTH);
-        explorerPanel.add(new JScrollPane(fileTree), BorderLayout.CENTER);
+        explorerPanel.add(treeScroll, BorderLayout.CENTER);
         explorerPanel.add(exploreButtons, BorderLayout.SOUTH);
+
         add(explorerPanel, BorderLayout.WEST);
     }
+
 
     private void addFiles(DefaultMutableTreeNode node, File folder) {
         File[] files = folder.listFiles();
@@ -470,6 +531,29 @@ public class MainFrame extends JFrame {
         JPanel header = (JPanel) tabbedPane.getTabComponentAt(index);
         JLabel label = (JLabel) header.getComponent(0);
         label.setText(title + "*");
+    }
+
+    private void ChangeTheme(int theme) {
+        if (theme == 0) Themes.Dark();
+        if (theme == 1) Themes.Pink();
+        if (theme == 2) Themes.GruvboxLight();
+    
+        for (int i = 0; i < tabbedPane.getTabCount(); i++) {
+            Component component = tabbedPane.getComponentAt(i);
+        
+            if (component instanceof JScrollPane) {
+                JScrollPane scrollPane = (JScrollPane) component;
+                JViewport rowHeader = scrollPane.getRowHeader();
+            
+                if (rowHeader != null && rowHeader.getView() instanceof Gutter) {
+                    Gutter gutter = (Gutter) rowHeader.getView();
+                    gutter.setTheme();
+                }
+            }
+        }
+    
+        SwingUtilities.updateComponentTreeUI(this);
+        repaint();
     }
 
     private void closeStudio () {

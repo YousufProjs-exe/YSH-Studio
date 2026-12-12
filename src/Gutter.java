@@ -1,4 +1,5 @@
-﻿import javax.swing.*;
+﻿
+import javax.swing.*;
 import javax.swing.event.*;
 import javax.swing.text.*;
 import java.awt.*;
@@ -12,9 +13,7 @@ public class Gutter extends JComponent {
         this.editor = editor;
 
         setOpaque(true);
-        setBackground(new Color(245, 245, 245));
-        setForeground(new Color(130, 130, 130));
-        setBorder(BorderFactory.createMatteBorder( 0, 0, 0, 1, new Color(210, 210, 210)));
+        setTheme();
 
         editor.getDocument().addDocumentListener(new DocumentListener() {
             public void insertUpdate(DocumentEvent e) {
@@ -31,6 +30,13 @@ public class Gutter extends JComponent {
         });
 
         update();
+    }
+
+    public void setTheme() {
+        setBackground(Themes.panel);
+        setForeground(Themes.secondary);
+        setBorder(BorderFactory.createMatteBorder(0, 0, 0, 1, Themes.border));
+        repaint();
     }
 
     private void update() {
@@ -60,7 +66,7 @@ public class Gutter extends JComponent {
         Rectangle visible = editor.getVisibleRect();
 
         int firstLine = root.getElementIndex(editor.viewToModel2D(new Point(0, visible.y)));
-        int lastLine = root.getElementIndex(editor.viewToModel2D(new Point(0, visible.y + visible.height)));     
+        int lastLine = root.getElementIndex(editor.viewToModel2D(new Point(0, visible.y + visible.height)));
 
         for (int i = firstLine; i <= lastLine; i++) {
             Element line = root.getElement(i);
@@ -75,7 +81,7 @@ public class Gutter extends JComponent {
 
                     g2.drawString(number, x, y);
                 }
-            } 
+            }
             catch (BadLocationException e) {
                 e.printStackTrace();
             }

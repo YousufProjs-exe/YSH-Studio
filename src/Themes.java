@@ -58,7 +58,7 @@ public class Themes {
         UIManager.put("Menu.background", panel);
         UIManager.put("Menu.foreground", foreground);
         UIManager.put("MenuItem.background", panel);
-        UIManager.put("MenuItem.background", foreground);
+        UIManager.put("MenuItem.foreground", foreground);
         UIManager.put("TabbedPane.background", background);
         UIManager.put("TabbedPane.foreground", foreground);
         UIManager.put("TabbedPane.selected", panel);
