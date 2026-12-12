@@ -36,10 +36,33 @@ public class MainFrame extends JFrame {
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
     }
 
+    // toolbar & taskbar both ! 
     private void Toolbar() {
         toolbar = new JPanel(new BorderLayout());
         toolbar.setPreferredSize(new Dimension(0, 30));
-        toolbar.setBackground(getForeground());
+        toolbar.setBackground(new Color(30, 30, 30) );
+
+        JPanel actions = new JPanel(new FlowLayout(FlowLayout.CENTER, 8, 2));
+        actions.setOpaque(false);
+
+        JButton newFile = new JButton();
+        JButton openFile = new JButton();
+        JButton openFolder = new JButton();
+        JButton save = new JButton(); 
+
+        newFile.addActionListener(e -> addNewTab());
+        openFile.addActionListener(e -> openFile());
+        openFolder.addActionListener(e -> openFolder());
+        save.addActionListener(e -> saveFile());
+
+        actions.add(newFile);
+        actions.add(openFile);
+        actions.add(openFolder);
+        actions.add(save);
+
+        // toolbar.add(actions, BorderLayout.WEST);
+        toolbar.add(actions, BorderLayout.CENTER);
+        // toolbar.add(actions, BorderLayout.EAST);
 
         add(toolbar, BorderLayout.SOUTH);
     }
