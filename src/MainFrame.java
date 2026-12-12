@@ -13,6 +13,7 @@ public class MainFrame extends JFrame {
     JPanel editorArea;
     JPanel toolbar;
     CardLayout editorLayout;
+    EmptyPage emptyPage;
     JLabel folderName;
     JTree fileTree;
     File workspace;
@@ -139,7 +140,8 @@ public class MainFrame extends JFrame {
         editorArea = new JPanel(editorLayout);
         tabbedPane = new JTabbedPane();
 
-        editorArea.add(new EmptyPage(this::addNewTab, this::openFile, this::openFolder), "empty");
+        emptyPage = new EmptyPage(this::addNewTab, this::openFile, this::openFolder);
+        editorArea.add(emptyPage, "empty");
         editorArea.add(tabbedPane, "editors");
 
         add(editorArea, BorderLayout.CENTER);
@@ -546,6 +548,10 @@ public class MainFrame extends JFrame {
                 ((Editor) view).setTheme();
             }
 
+            if (view instanceof HomePage) {
+                ((HomePage)view).setTheme();
+            }
+
             if (component instanceof JScrollPane) {
                 JScrollPane scrollPane = (JScrollPane) component;
                 JViewport rowHeader = scrollPane.getRowHeader();
@@ -554,6 +560,7 @@ public class MainFrame extends JFrame {
                     Gutter gutter = (Gutter) rowHeader.getView();
                     gutter.setTheme();
                 }
+                emptyPage.setTheme();
             }
         }
 

@@ -18,7 +18,7 @@ public class EmptyPage extends JPanel{
         setBackground(new Color(30, 30, 30) );
         logo.setAlignmentX(Component.CENTER_ALIGNMENT);
 
-        JLabel subtitle = new JLabel("with YSH - Shell and Terminal");
+        JLabel subtitle = new JLabel("with YSH & Qery");
         subtitle.setFont(new Font("Monospace", Font.PLAIN, 16));
         subtitle.setForeground(new Color(110, 110,110 ));
         subtitle.setAlignmentX(Component.CENTER_ALIGNMENT);
@@ -26,7 +26,7 @@ public class EmptyPage extends JPanel{
         JPanel actions = new JPanel();
         actions.setLayout(new BoxLayout(actions, BoxLayout.Y_AXIS));
         actions.setOpaque(false);
-
+ 
         addAction(actions, "New File", "Ctrl + N", newFile);
         addAction(actions, "Open File", "Ctrl + O", openFile);
         addAction(actions, "Open Folder", "Ctrl + K  Ctrl + O", openFolder);
@@ -38,6 +38,7 @@ public class EmptyPage extends JPanel{
         content.add(actions);
 
         add(content);
+        setTheme();
     }
 
     private void addAction(JPanel panel, String name, String shortcut, Runnable action) {
@@ -65,5 +66,41 @@ public class EmptyPage extends JPanel{
 
         panel.add(row);
         panel.add(Box.createVerticalStrut(10));
+    }
+
+    public void setTheme() {
+        setBackground(Themes.background);
+
+        for (Component component : getComponents()) {
+            applyTheme(component);
+        }
+
+        repaint();
+    }
+
+    private void applyTheme(Component component) {
+        if (component instanceof JLabel) {
+            JLabel label = (JLabel) component;
+
+            if (label.getFont().getSize() <= 11) {
+                label.setForeground(Themes.secondary);
+            } 
+            else if (label.getFont().getSize() == 140) {
+                label.setForeground(Themes.foreground);
+            } 
+            else {
+                label.setForeground(Themes.secondary);
+            }
+        }
+
+        if (component instanceof JButton) {
+            component.setForeground(Themes.foreground);
+        }
+
+        if (component instanceof Container) {
+            for (Component child : ((Container) component).getComponents()) {
+                applyTheme(child);
+            }
+        }
     }
 }

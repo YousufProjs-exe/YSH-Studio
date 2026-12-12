@@ -73,5 +73,34 @@ public class HomePage extends JPanel{
         content.add(sections, BorderLayout.CENTER);
 
         add(content);
+        setTheme();
+    }
+
+    public void setTheme() {
+        setBackground(Themes.background);
+
+        for( Component component : getComponents()) {
+            applyTheme(component);
+        }
+
+        repaint();
+    }
+
+    public void applyTheme(Component component) {
+        if (component instanceof JLabel) {
+            component.setForeground(Themes.foreground);
+        }
+
+        if (component instanceof JButton) {
+            component.setBackground(Themes.panel);
+            component.setForeground(Themes.foreground);
+            ((JButton) component).setBorder(BorderFactory.createLineBorder(Themes.border));
+        }
+
+        if( component instanceof Container) {
+            for(Component child : ((Container) component).getComponents()) {
+                applyTheme(child);
+            }
+        }
     }
 }
