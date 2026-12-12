@@ -19,13 +19,14 @@ public class MainFrame extends JFrame {
     int fileCount = 0;
 
     public MainFrame() {
+        Themes.Dark();
         Window();
         MenuBar();
         TabShortcut();
         EditorArea();
         Explorer();
         Toolbar();
-        Themes.Dark();
+        //Themes.Dark();
         setVisible(true);
     }
 
