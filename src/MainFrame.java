@@ -537,21 +537,26 @@ public class MainFrame extends JFrame {
         if (theme == 0) Themes.Dark();
         if (theme == 1) Themes.Pink();
         if (theme == 2) Themes.GruvboxLight();
-    
+
         for (int i = 0; i < tabbedPane.getTabCount(); i++) {
             Component component = tabbedPane.getComponentAt(i);
-        
+            Component view = ((JScrollPane) component).getViewport().getView();
+
+            if (view instanceof Editor) {
+                ((Editor) view).setTheme();
+            }
+
             if (component instanceof JScrollPane) {
                 JScrollPane scrollPane = (JScrollPane) component;
                 JViewport rowHeader = scrollPane.getRowHeader();
-            
+
                 if (rowHeader != null && rowHeader.getView() instanceof Gutter) {
                     Gutter gutter = (Gutter) rowHeader.getView();
                     gutter.setTheme();
                 }
             }
         }
-    
+
         SwingUtilities.updateComponentTreeUI(this);
         repaint();
     }
