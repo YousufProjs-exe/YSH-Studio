@@ -25,6 +25,7 @@ public class MainFrame extends JFrame {
         EditorArea();
         Explorer();
         Toolbar();
+        Themes.Dark();
         setVisible(true);
     }
 

@@ -4,7 +4,9 @@ import java.awt.*;
 public class HomePage extends JPanel{
     public HomePage(Runnable newFIle, Runnable openFile, Runnable openFolder) {
         setLayout(new GridBagLayout());
-        setBackground(new Color(245, 245, 245));
+        setBackground(new Color(30, 30, 30));
+
+        // title.setForeground(new Color(212, 212, 212));
 
         JPanel content = new JPanel(new BorderLayout(0, 35));
         content.setOpaque(false);

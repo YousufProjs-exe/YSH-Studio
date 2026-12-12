@@ -14,7 +14,8 @@ public class EmptyPage extends JPanel{
 
         JLabel logo = new JLabel("YSH Studio"); 
         logo.setFont(new Font("Menlo", Font.BOLD, 140));
-        logo.setForeground(new Color(12, 12, 12));
+        logo.setForeground(new Color(212, 212, 212));
+        setBackground(new Color(30, 30, 30) );
         logo.setAlignmentX(Component.CENTER_ALIGNMENT);
 
         JLabel subtitle = new JLabel("with YSH - Shell and Terminal");
