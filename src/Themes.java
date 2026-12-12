@@ -34,18 +34,18 @@ public class Themes {
 
         Apply();
     }
-
-    public static void GruvboxLight( ) {
+    
+    public static void GruvboxLight() {
         background = new Color(251, 241, 199);
         panel = new Color(235, 219, 178);
         foreground = new Color(60, 56, 54);
-        secondary = new Color(124, 11, 100);
-        border = new Color(213, 133, 136);
+        secondary = new Color(124, 111, 100);
+        border = new Color(213, 196, 161);
         accent = new Color(69, 133, 136);
         selection = new Color(213, 196, 161);
-
+    
         Apply();
-    }
+    }    
 
     public static void Apply() {
         UIManager.put("Panel.background", background);
