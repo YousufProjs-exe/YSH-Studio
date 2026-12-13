@@ -279,7 +279,6 @@ public class MainFrame extends JFrame {
         add(explorerPanel, BorderLayout.WEST);
     }
 
-
     private void addFiles(DefaultMutableTreeNode node, File folder) {
         File[] files = folder.listFiles();
         if (files == null) return;
@@ -564,8 +563,55 @@ public class MainFrame extends JFrame {
             }
         }
 
+        setExplorerTheme();
         SwingUtilities.updateComponentTreeUI(this);
         repaint();
+    }
+     
+    private void setExplorerTheme() {
+        explorerPanel.setBackground(Themes.panel);
+        explorerPanel.setBorder(BorderFactory.createMatteBorder(0, 0, 0, 1, Themes.border));
+
+        for (Component component : explorerPanel.getComponents()) {
+            if (component instanceof JPanel) {
+                component.setBackground(Themes.panel);
+
+                for (Component child : ((JPanel) component).getComponents()) {
+                    if (child instanceof JLabel) {
+                        JLabel label = (JLabel) child;
+
+                        if (label == folderName) {
+                            label.setForeground(Themes.foreground);
+                        } 
+                        else {
+                            label.setForeground(Themes.secondary);
+                        }
+                    }
+
+                    if (child instanceof JPanel) {
+                        child.setBackground(Themes.panel);
+
+                        for (Component button : ((JPanel) child).getComponents()) {
+                            if (button instanceof JButton) {
+                                button.setBackground(Themes.panel);
+                                button.setForeground(Themes.foreground);
+                                ((JButton) button).setBorder(BorderFactory.createLineBorder(Themes.border));
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        fileTree.setBackground(Themes.panel);
+        fileTree.setForeground(Themes.foreground);
+
+        JScrollPane treeScroll = (JScrollPane) explorerPanel.getComponent(1);
+        treeScroll.setBackground(Themes.panel);
+        treeScroll.getViewport().setBackground(Themes.panel);
+
+        fileTree.repaint();
+        explorerPanel.repaint();
     }
 
     private void closeStudio () {
