@@ -43,8 +43,9 @@ public class MainFrame extends JFrame {
     private void Toolbar() {
         toolbar = new JPanel(new BorderLayout());
         toolbar.setPreferredSize(new Dimension(0, 30));
-        toolbar.setBackground(new Color(30, 30, 30) );
-
+        // toolbar.setBackground(new Color(30, 30, 30) );
+        toolbar.setBackground(Themes.panel);
+        
         JPanel actions = new JPanel(new FlowLayout(FlowLayout.CENTER, 8, 2));
         actions.setOpaque(false);
 
@@ -68,6 +69,28 @@ public class MainFrame extends JFrame {
         // toolbar.add(actions, BorderLayout.EAST);
 
         add(toolbar, BorderLayout.SOUTH);
+        setToolbarTheme();
+    }
+
+    private void setToolbarTheme() {
+        toolbar.setBackground(Themes.panel);
+
+        for (Component component : toolbar.getComponents()) {
+            if (component instanceof JPanel) {
+                component.setBackground(Themes.panel);
+
+                for(Component child : ((JPanel) component).getComponents()) {
+                    if(child instanceof JButton) {
+                        JButton button = (JButton) child;
+                        button.setBackground(Themes.panel);
+                        button.setForeground(Themes.foreground);
+                        button.setBorder(BorderFactory.createLineBorder(Themes.border));
+                        button.setFocusPainted(false);
+                    }
+                }
+            }
+        }
+        toolbar.repaint();
     }
 
     private void MenuBar() { 
