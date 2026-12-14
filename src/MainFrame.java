@@ -588,10 +588,11 @@ public class MainFrame extends JFrame {
             }
         }
 
-        setExplorerTheme();
-        setToolbarTheme();
-        SwingUtilities.updateComponentTreeUI(this);
-        repaint();
+        setExplorerTheme(); 
+        setToolbarTheme(); 
+        setTabHeaderTheme(); 
+        SwingUtilities.updateComponentTreeUI(this); 
+        repaint(); 
     }
      
     private void setExplorerTheme() {
@@ -638,6 +639,29 @@ public class MainFrame extends JFrame {
 
         fileTree.repaint();
         explorerPanel.repaint();
+    }
+
+    private void setTabHeaderTheme() {
+        for(int i = 0; i < tabbedPane.getTabCount(); i++) {
+            Component component = tabbedPane.getTabComponentAt(i); 
+
+            if (!(component instanceof JPanel)) continue; 
+            JPanel header = (JPanel) component; 
+
+            for(Component child : header.getComponents() ) {
+                if (child instanceof JLabel) {
+                    child.setForeground(Themes.foreground);
+                }
+
+                if(child instanceof JButton ) {
+                    JButton button = (JButton) child;
+                    button.setForeground(Themes.secondary);
+                    button.setBackground(Themes.panel);
+                }
+            }
+        }
+
+        tabbedPane.repaint();
     }
 
     private void closeStudio () {
