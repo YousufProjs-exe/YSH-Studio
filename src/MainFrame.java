@@ -28,7 +28,7 @@ public class MainFrame extends JFrame {
         Themes.Dark();
         Window();
         MenuBar();
-        Toolbar();
+        TopBar();
         TabShortcut();
         EditorArea();
         Explorer();
@@ -69,7 +69,7 @@ public class MainFrame extends JFrame {
         left.add(panelButton);
         left.add(projectTitle);
 
-        toolbar.add(left, BorderLayout.WEST);
+        topbar.add(left, BorderLayout.WEST);  // silly mistake fix 
         add(topbar, BorderLayout.NORTH);
 
     }
