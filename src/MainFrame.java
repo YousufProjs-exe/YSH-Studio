@@ -12,6 +12,7 @@ public class MainFrame extends JFrame {
     JPanel explorerPanel;
     JPanel editorArea;
     JPanel toolbar;
+    JMenuBar menuBar;
     CardLayout editorLayout;
     EmptyPage emptyPage;
     JLabel folderName;
@@ -97,9 +98,9 @@ public class MainFrame extends JFrame {
 
     private void MenuBar() { 
         // bar 
-        JMenuBar menuBar = new JMenuBar();
+        menuBar = new JMenuBar();
         JMenu fileMenu = new JMenu("File");
-
+ 
         // items
         JMenuItem openItem = new JMenuItem("Open");
         JMenuItem closeItem = new JMenuItem("Close Tab");
@@ -157,7 +158,8 @@ public class MainFrame extends JFrame {
         appearancMenu.add(themeMenu);
         menuBar.add(appearancMenu);
 
-        setJMenuBar(menuBar);
+        setJMenuBar(menuBar); 
+        setMenuTheme(); 
     }
 
     private void EditorArea() {
@@ -591,6 +593,7 @@ public class MainFrame extends JFrame {
         setExplorerTheme(); 
         setToolbarTheme(); 
         setTabHeaderTheme(); 
+        setMenuTheme(); 
         SwingUtilities.updateComponentTreeUI(this); 
         repaint(); 
     }
@@ -639,6 +642,30 @@ public class MainFrame extends JFrame {
 
         fileTree.repaint();
         explorerPanel.repaint();
+    }
+
+    private void setMenuTheme() {
+        menuBar.setBackground(Themes.panel);
+        menuBar.setForeground(Themes.foreground); 
+
+        for( Component component : menuBar.getComponents()) {
+            if (component instanceof JMenu){ 
+                JMenu menu = (JMenu) component; 
+                menu.setBackground(Themes.panel);
+                menu.setForeground(Themes.foreground);
+
+                for (Component item : menu.getMenuComponents())  {
+                    if(item instanceof JMenuItem) {
+                        item.setBackground(Themes.panel);
+                        item.setForeground(Themes.foreground);
+
+                    }
+                }
+            }
+        }
+
+        // MenuBar.r 
+        menuBar.repaint();
     }
 
     private void setTabHeaderTheme() {
