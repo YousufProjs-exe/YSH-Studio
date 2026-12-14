@@ -200,16 +200,24 @@ public class MainFrame extends JFrame {
         // Experimental maybe 
         tabbedPane.setUI(new javax.swing.plaf.basic.BasicTabbedPaneUI() {
             protected int calculatedTabAreaHeight(int placement, int runs, int maxHeight) {
-                return 34;
+                return 36;
             }
             protected void painttabArea(Graphics g, int placement, int selectedIndex) {
                 g.setColor(Themes.panel);
-                g.fillRect(0, 0, tabbedPane.getWidth(), 34);
+                g.fillRect(0, 0, tabbedPane.getWidth(), 36); 
                 super.paintTabArea(g, placement, selectedIndex);
             }
-            protected void paintContentBorder(Graphics g, int placement, int selectedIndex){ 
+            protected void paintContentBorder(Graphics g, int placement, int index, int x, int y, int width, int height, boolean selected) {  
+                g.setColor(selected ? Themes.background : Themes.panel);
+                g.fillRect(x, y, width, height);
+            }
+            protected void paintTabBorder(Graphics g, int placement, int index, int x, int y, int width, int height, boolean selected) {  } 
+            protected Insets getTabInsets(int placement, int index) { 
+                return new Insets(0, 14, 0, 14); 
+            }
+            protected void paintContentBorder(Graphics g, int placement, int selectedIndex) { 
                 g.setColor(Themes.border);
-                g.drawLine(0, 33, tabbedPane.getWidth(), 33);   
+                g.drawLine(0, 35, tabbedPane.getWidth(), 35);
             }
         });
         tabbedPane.addChangeListener( e -> { setTabHeaderTheme(); updateToolbar(); } );
