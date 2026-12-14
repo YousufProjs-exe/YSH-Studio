@@ -12,6 +12,8 @@ public class MainFrame extends JFrame {
     JPanel explorerPanel;
     JPanel editorArea;
     JPanel toolbar;
+    JLabel workspacStatus;
+    JLabel fileStatus; 
     JMenuBar menuBar;
     CardLayout editorLayout;
     EmptyPage emptyPage;
@@ -45,54 +47,46 @@ public class MainFrame extends JFrame {
         toolbar = new JPanel(new BorderLayout());
         // toolbar.setPreferredSize(new Dimension(0, 30));
         // toolbar.setBackground(new Color(30, 30, 30) );
-        toolbar.setPreferredSize(new Dimension(0, 40));
+        toolbar.setPreferredSize(new Dimension(0, 32));
         toolbar.setBorder(BorderFactory.createMatteBorder(1, 0, 0, 0, Themes.border));
         toolbar.setBackground(Themes.panel);
         
-        JPanel actions = new JPanel(new FlowLayout(FlowLayout.CENTER, 8, 2));
-        actions.setOpaque(false);
+        workspacStatus = new JLabel("   No Workspace");
+        fileStatus = new JLabel("Welcome    ");
+        
+        workspacStatus.setFont(new Font("Menlo", Font.PLAIN, 11));
+        fileStatus.setFont(new Font("Menlo", Font.PLAIN, 11)); 
 
-        JButton newFile = new JButton("New");
-        JButton openFile = new JButton("Open");
-        JButton openFolder = new JButton("Folder");
-        JButton save = new JButton("Save"); 
-
-        newFile.addActionListener(e -> addNewTab());
-        openFile.addActionListener(e -> openFile());
-        openFolder.addActionListener(e -> openFolder());
-        save.addActionListener(e -> saveFile());
-
-        actions.add(newFile);
-        actions.add(openFile);
-        actions.add(openFolder);
-        actions.add(save);
-
-        // toolbar.add(actions, BorderLayout.WEST);
-        toolbar.add(actions, BorderLayout.CENTER);
-        // toolbar.add(actions, BorderLayout.EAST);
+        // toolbar.add(workspacStatus, BorderLayout.SOUTH);
+        toolbar.add(workspacStatus, BorderLayout.WEST); 
+        toolbar.add(fileStatus, BorderLayout.EAST); 
 
         add(toolbar, BorderLayout.SOUTH);
+
         setToolbarTheme();
+        updateToolbar(); 
+
+    }   
+
+    private void updateToolbar() {
+        workspacStatus.setText("    " + (workspace == null ? "No Workspace " : workspace.getName())); 
+
+        Editor editor = getCurrentEditor(); 
+
+        if(editor == null)  {
+            fileStatus.setText("Welcome ");
+        }
+        else {
+            File file = editor.getFile(); 
+            fileStatus.setText((file == null ? "Untitled" : file.getName()) + " ");
+        }
+        toolbar.repaint();
     }
 
     private void setToolbarTheme() {
         toolbar.setBackground(Themes.panel);
-
-        for (Component component : toolbar.getComponents()) {
-            if (component instanceof JPanel) {
-                component.setBackground(Themes.panel);
-
-                for(Component child : ((JPanel) component).getComponents()) {
-                    if(child instanceof JButton) {
-                        JButton button = (JButton) child;
-                        button.setBackground(Themes.panel);
-                        button.setForeground(Themes.foreground);
-                        button.setBorder(BorderFactory.createLineBorder(Themes.border));
-                        button.setFocusPainted(false);
-                    }
-                }
-            }
-        }
+        workspacStatus.setForeground(Themes.foreground);
+        fileStatus.setForeground(Themes.foreground);
         toolbar.repaint();
     }
 
@@ -166,7 +160,7 @@ public class MainFrame extends JFrame {
         editorLayout = new CardLayout();
         editorArea = new JPanel(editorLayout);
         tabbedPane = new JTabbedPane();
-        tabbedPane.addChangeListener( e -> setTabHeaderTheme());
+        tabbedPane.addChangeListener( e -> { setTabHeaderTheme(); updateToolbar(); } );
 
         emptyPage = new EmptyPage(this::addNewTab, this::openFile, this::openFolder);
         editorArea.add(emptyPage, "empty");
@@ -490,8 +484,9 @@ public class MainFrame extends JFrame {
         editor.putClientProperty("tabTitle", title);
         tabbedPane.setTitleAt(index, title);
         TabHeader(scrollPane, title);
+        updateToolbar();
 
-        if (workspace != null) updateExplorer();
+        if (workspace != null) updateExplorer(); 
     }
 
     private void openFolder() {
@@ -503,6 +498,7 @@ public class MainFrame extends JFrame {
         if (workspace == null || !workspace.isDirectory()) return;
 
         folderName.setText(workspace.getName());
+        updateToolbar();
         updateExplorer();
     }
 
