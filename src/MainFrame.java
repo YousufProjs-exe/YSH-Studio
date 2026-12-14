@@ -12,12 +12,14 @@ public class MainFrame extends JFrame {
     JPanel explorerPanel;
     JPanel editorArea;
     JPanel toolbar;
+    JPanel topbar; 
+    JLabel projectTitle;
     JLabel workspacStatus;
+    JLabel folderName;
     JLabel fileStatus; 
     JMenuBar menuBar;
     CardLayout editorLayout;
     EmptyPage emptyPage;
-    JLabel folderName;
     JTree fileTree;
     File workspace;
     int fileCount = 0;
@@ -26,6 +28,7 @@ public class MainFrame extends JFrame {
         Themes.Dark();
         Window();
         MenuBar();
+        Toolbar();
         TabShortcut();
         EditorArea();
         Explorer();
@@ -40,6 +43,35 @@ public class MainFrame extends JFrame {
         setMinimumSize(new Dimension(800, 500));
         setLocationRelativeTo(null);
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+    }
+
+    private void TopBar() { 
+        topbar = new JPanel(new BorderLayout());
+        topbar.setBackground(Themes.panel);
+        topbar.setPreferredSize(new Dimension(0, 36)); 
+        topbar.setBorder(BorderFactory.createMatteBorder(0, 0, 1, 0, Themes.border));
+
+        // JButton panelButton = new JButton("/");
+        JButton panelButton = new JButton("\u2630");
+        panelButton.setFocusPainted(false);
+        panelButton.setBorderPainted(false); 
+        panelButton.setContentAreaFilled(false); 
+        panelButton.setForeground(Themes.foreground); 
+        panelButton.setFont(new Font("Dialog", Font.PLAIN, 16));
+        panelButton.addActionListener(e-> toggleExplorer()); 
+
+        projectTitle = new JLabel("YSH Studio"); 
+        projectTitle.setForeground(Themes.foreground);
+        projectTitle.setFont(new Font("Menlo", Font.PLAIN, 12));
+
+        JPanel left = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 5));
+        left.setBackground(Themes.panel);
+        left.add(panelButton);
+        left.add(projectTitle);
+
+        toolbar.add(left, BorderLayout.WEST);
+        add(topbar, BorderLayout.NORTH);
+
     }
 
     // toolbar & taskbar both ! 
@@ -86,6 +118,8 @@ public class MainFrame extends JFrame {
 
     private void setToolbarTheme() {
         toolbar.setBackground(Themes.panel);
+        topbar.setBackground(Themes.panel);
+        topbar.setBorder(BorderFactory.createMatteBorder(0, 0, 1, 0, Themes.border));
         workspacStatus.setForeground(Themes.foreground);
         fileStatus.setForeground(Themes.foreground);
         toolbar.repaint();
@@ -520,6 +554,7 @@ public class MainFrame extends JFrame {
         if (workspace == null || !workspace.isDirectory()) return;
 
         folderName.setText(workspace.getName());
+        projectTitle.setText(workspace.getName());
         updateToolbar();
         updateExplorer();
     }
