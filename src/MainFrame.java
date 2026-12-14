@@ -589,6 +589,7 @@ public class MainFrame extends JFrame {
         }
 
         setExplorerTheme();
+        setToolbarTheme();
         SwingUtilities.updateComponentTreeUI(this);
         repaint();
     }
