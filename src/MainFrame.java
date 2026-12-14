@@ -166,6 +166,7 @@ public class MainFrame extends JFrame {
         editorLayout = new CardLayout();
         editorArea = new JPanel(editorLayout);
         tabbedPane = new JTabbedPane();
+        tabbedPane.addChangeListener( e -> setTabHeaderTheme());
 
         emptyPage = new EmptyPage(this::addNewTab, this::openFile, this::openFolder);
         editorArea.add(emptyPage, "empty");
@@ -732,16 +733,18 @@ public class MainFrame extends JFrame {
 
             if (!(component instanceof JPanel)) continue; 
             JPanel header = (JPanel) component; 
+            boolean selected = tabbedPane.getSelectedIndex() == i ; 
+            header.setBackground(selected ? Themes.background : Themes.panel);
 
             for(Component child : header.getComponents() ) {
                 if (child instanceof JLabel) {
-                    child.setForeground(Themes.foreground);
+                    child.setForeground( selected ?  Themes.foreground : Themes.secondary);
                 }
 
                 if(child instanceof JButton ) {
                     JButton button = (JButton) child;
                     button.setForeground(Themes.secondary);
-                    button.setBackground(Themes.panel);
+                    button.setBackground(selected ? Themes.background : Themes.panel);
                 }
             }
         }
