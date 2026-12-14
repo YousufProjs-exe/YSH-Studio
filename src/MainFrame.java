@@ -590,10 +590,12 @@ public class MainFrame extends JFrame {
             }
         }
 
+        // Teme calls 
         setExplorerTheme(); 
         setToolbarTheme(); 
-        setTabHeaderTheme(); 
         setMenuTheme(); 
+        setTabHeaderTheme(); 
+        setEditorScrollTheme(); 
         SwingUtilities.updateComponentTreeUI(this); 
         repaint(); 
     }
@@ -661,7 +663,7 @@ public class MainFrame extends JFrame {
 
         //             }
         //         }
-        
+
                 applyMenuTheme((JMenu) component);
             }
         }
@@ -705,6 +707,27 @@ public class MainFrame extends JFrame {
         }
 
         tabbedPane.repaint();
+    }
+
+    private void setEditorScrollTheme() {
+        for ( int i = 0; i < tabbedPane.getTabCount(); i++) {
+            Component component = tabbedPane.getComponentAt(i); 
+
+            if(!(component instanceof JScrollBar)) continue; 
+
+            JScrollPane scrollPane = (JScrollPane) component;
+            scrollPane.setBackground(Themes.panel);
+            scrollPane.getViewport().setBackground(Themes.background);
+            scrollPane.getVerticalScrollBar().setBackground(Themes.panel); 
+            scrollPane.getHorizontalScrollBar().setBackground(Themes.panel);
+
+            JViewport rowHeader = scrollPane.getRowHeader(); 
+
+            if(rowHeader != null ) {
+                rowHeader.setBackground(Themes.panel);
+            }
+
+        }
     }
 
     private void closeStudio () {
