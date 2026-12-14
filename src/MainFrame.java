@@ -197,6 +197,21 @@ public class MainFrame extends JFrame {
         editorLayout = new CardLayout();
         editorArea = new JPanel(editorLayout);
         tabbedPane = new JTabbedPane();
+        // Experimental maybe 
+        tabbedPane.setUI(new javax.swing.plaf.basic.BasicTabbedPaneUI() {
+            protected int calculatedTabAreaHeight(int placement, int runs, int maxHeight) {
+                return 34;
+            }
+            protected void painttabArea(Graphics g, int placement, int selectedIndex) {
+                g.setColor(Themes.panel);
+                g.fillRect(0, 0, tabbedPane.getWidth(), 34);
+                super.paintTabArea(g, placement, selectedIndex);
+            }
+            protected void paintContentBorder(Graphics g, int placement, int selectedIndex){ 
+                g.setColor(Themes.border);
+                g.drawLine(0, 33, tabbedPane.getWidth(), 33);   
+            }
+        });
         tabbedPane.addChangeListener( e -> { setTabHeaderTheme(); updateToolbar(); } );
 
         emptyPage = new EmptyPage(this::addNewTab, this::openFile, this::openFolder);
