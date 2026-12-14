@@ -561,44 +561,82 @@ public class MainFrame extends JFrame {
         label.setText(title + "*");
     }
 
-    private void ChangeTheme(int theme) {
-        if (theme == 0) Themes.Dark();
-        if (theme == 1) Themes.Pink();
-        if (theme == 2) Themes.GruvboxLight();
+    private void ChangeTheme(int theme) { 
+        if (theme == 0 ) Themes.Dark();
+        if (theme == 1 ) Themes.Pink();
+        if (theme == 2 )  Themes.GruvboxLight();
 
-        for (int i = 0; i < tabbedPane.getTabCount(); i++) {
-            Component component = tabbedPane.getComponentAt(i);
-            Component view = ((JScrollPane) component).getViewport().getView();
+        SwingUtilities.updateComponentTreeUI(this);
 
-            if (view instanceof Editor) {
-                ((Editor) view).setTheme();
+        for(int i = 0; i< tabbedPane.getTabCount(); i++ ) {
+            Component component = tabbedPane.getTabComponentAt(i); 
+            // Component view = ((JScrollPane) component).getViewport(i); 
+            Component view = ((JScrollPane) component).getViewport().getView(); 
+
+            if(view instanceof Editor) {
+                ((Editor) view).setTheme();;
             }
 
             if (view instanceof HomePage) {
-                ((HomePage)view).setTheme();
+                ((HomePage) view).setTheme();
             }
 
-            if (component instanceof JScrollPane) {
-                JScrollPane scrollPane = (JScrollPane) component;
-                JViewport rowHeader = scrollPane.getRowHeader();
+            JScrollPane scrollPane = (JScrollPane) component; 
+            JViewport rowHeader = scrollPane.getRowHeader();
 
-                if (rowHeader != null && rowHeader.getView() instanceof Gutter) {
-                    Gutter gutter = (Gutter) rowHeader.getView();
-                    gutter.setTheme();
-                }
-                emptyPage.setTheme();
+            if (rowHeader != null && rowHeader.getView() instanceof Gutter) {
+                ((Gutter) rowHeader.getView()).setTheme();  // hope to work :, 
             }
+
         }
 
-        // Teme calls 
-        setExplorerTheme(); 
-        setToolbarTheme(); 
-        setMenuTheme(); 
-        setTabHeaderTheme(); 
-        setEditorScrollTheme(); 
-        SwingUtilities.updateComponentTreeUI(this); 
+        emptyPage.setTheme();
+        setExplorerTheme();
+        setToolbarTheme();
+        setMenuTheme();
+        setTabHeaderTheme();
+        setEditorScrollTheme();
         repaint(); 
     }
+
+    // private void ChangeTheme(int theme) {
+    //     if (theme == 0) Themes.Dark();
+    //     if (theme == 1) Themes.Pink();
+    //     if (theme == 2) Themes.GruvboxLight();
+
+    //     for (int i = 0; i < tabbedPane.getTabCount(); i++) {
+    //         Component component = tabbedPane.getComponentAt(i);
+    //         Component view = ((JScrollPane) component).getViewport().getView();
+
+    //         if (view instanceof Editor) {
+    //             ((Editor) view).setTheme();
+    //         }
+
+    //         if (view instanceof HomePage) {
+    //             ((HomePage)view).setTheme();
+    //         }
+
+    //         if (component instanceof JScrollPane) {
+    //             JScrollPane scrollPane = (JScrollPane) component;
+    //             JViewport rowHeader = scrollPane.getRowHeader();
+
+    //             if (rowHeader != null && rowHeader.getView() instanceof Gutter) {
+    //                 Gutter gutter = (Gutter) rowHeader.getView();
+    //                 gutter.setTheme();
+    //             }
+    //             emptyPage.setTheme();
+    //         }
+    //     }
+
+    //     // Teme calls 
+    //     setExplorerTheme(); 
+    //     setToolbarTheme(); 
+    //     setMenuTheme(); 
+    //     setTabHeaderTheme(); 
+    //     setEditorScrollTheme(); 
+    //     SwingUtilities.updateComponentTreeUI(this); 
+    //     repaint(); 
+    // }
      
     private void setExplorerTheme() {
         explorerPanel.setBackground(Themes.panel);
