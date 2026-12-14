@@ -650,22 +650,38 @@ public class MainFrame extends JFrame {
 
         for( Component component : menuBar.getComponents()) {
             if (component instanceof JMenu){ 
-                JMenu menu = (JMenu) component; 
-                menu.setBackground(Themes.panel);
-                menu.setForeground(Themes.foreground);
+        //         JMenu menu = (JMenu) component; 
+        //         menu.setBackground(Themes.panel);
+        //         menu.setForeground(Themes.foreground);
 
-                for (Component item : menu.getMenuComponents())  {
-                    if(item instanceof JMenuItem) {
-                        item.setBackground(Themes.panel);
-                        item.setForeground(Themes.foreground);
+        //         for (Component item : menu.getMenuComponents())  {
+        //             if(item instanceof JMenuItem) {
+        //                 item.setBackground(Themes.panel);
+        //                 item.setForeground(Themes.foreground);
 
-                    }
-                }
+        //             }
+        //         }
+        
+                applyMenuTheme((JMenu) component);
             }
         }
 
         // MenuBar.r 
         menuBar.repaint();
+    }
+
+    private void applyMenuTheme(JMenu menu) {
+        menu.setBackground(Themes.panel);
+        menu.setForeground(Themes.foreground);
+
+        for(Component item : menu.getMenuComponents()) {
+            item.setBackground(Themes.panel);
+            item.setForeground(Themes.foreground);
+
+            if(item instanceof JMenu) {
+                applyMenuTheme((JMenu) item);
+            }
+        }
     }
 
     private void setTabHeaderTheme() {
