@@ -569,7 +569,8 @@ public class MainFrame extends JFrame {
         SwingUtilities.updateComponentTreeUI(this);
 
         for(int i = 0; i< tabbedPane.getTabCount(); i++ ) {
-            Component component = tabbedPane.getTabComponentAt(i); 
+            Component component = tabbedPane.getComponentAt(i); 
+            // Component component = tabbedPane.getTabComponentAt(i); 
             // Component view = ((JScrollPane) component).getViewport(i); 
             Component view = ((JScrollPane) component).getViewport().getView(); 
 
@@ -605,7 +606,8 @@ public class MainFrame extends JFrame {
     //     if (theme == 2) Themes.GruvboxLight();
 
     //     for (int i = 0; i < tabbedPane.getTabCount(); i++) {
-    //         Component component = tabbedPane.getComponentAt(i);
+    //         Component component = tabbedPane.getComponentAt(i); 
+// possible TabCount ? > Componets and :>: CompostsAt -> Count maybe 
     //         Component view = ((JScrollPane) component).getViewport().getView();
 
     //         if (view instanceof Editor) {
