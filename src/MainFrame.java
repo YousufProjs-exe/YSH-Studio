@@ -713,7 +713,7 @@ public class MainFrame extends JFrame {
         for ( int i = 0; i < tabbedPane.getTabCount(); i++) {
             Component component = tabbedPane.getComponentAt(i); 
 
-            if(!(component instanceof JScrollBar)) continue; 
+            if(!(component instanceof JScrollPane)) continue; 
 
             JScrollPane scrollPane = (JScrollPane) component;
             scrollPane.setBackground(Themes.panel);
