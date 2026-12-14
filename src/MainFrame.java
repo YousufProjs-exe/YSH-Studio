@@ -69,6 +69,7 @@ public class MainFrame extends JFrame {
     }   
 
     private void updateToolbar() {
+        if (workspacStatus == null || fileStatus == null )  return ; 
         workspacStatus.setText("    " + (workspace == null ? "No Workspace " : workspace.getName())); 
 
         Editor editor = getCurrentEditor(); 
@@ -433,8 +434,14 @@ public class MainFrame extends JFrame {
 
     private Editor getCurrentEditor() {
         Component selected = tabbedPane.getSelectedComponent();
+
         if(!(selected instanceof JScrollPane)) return null;
-        return (Editor) ((JScrollPane) selected).getViewport().getView();
+
+        Component view = ((JScrollPane) selected).getViewport().getView(); 
+        
+        if(!(view instanceof Editor)) return null; 
+
+        return (Editor) view;
     }
 
     private void saveFile() {
