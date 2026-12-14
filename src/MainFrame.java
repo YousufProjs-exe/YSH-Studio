@@ -95,8 +95,15 @@ public class MainFrame extends JFrame {
         // bar 
         menuBar = new JMenuBar();
         JMenu fileMenu = new JMenu("File");
- 
+        JMenu appearancMenu = new JMenu("Appearance");
+        JMenu themeMenu = new JMenu("Theme");
+        JMenu viewMenu = new JMenu("View"); 
+
         // items
+        JMenuItem projectPanel = new JMenuItem("Project Panel"); 
+        JMenuItem darkTheme = new JMenuItem("Dark");
+        JMenuItem pinkTheme = new JMenuItem("Pink");
+        JMenuItem gruvboxTheme = new JMenuItem("Gruvbox Ligth");  //vim inspired 
         JMenuItem openItem = new JMenuItem("Open");
         JMenuItem closeItem = new JMenuItem("Close Tab");
         // JMenuItem newItem = new JMenuItem("New");
@@ -107,6 +114,7 @@ public class MainFrame extends JFrame {
         JMenuItem exit = new JMenuItem("Exit"); 
 
         // shortcuts 
+        projectPanel.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_B, InputEvent.CTRL_DOWN_MASK));
         openItem.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_O, InputEvent.CTRL_DOWN_MASK));
         closeItem.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_W, InputEvent.CTRL_DOWN_MASK));
         newItem.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_N, InputEvent.CTRL_DOWN_MASK));
@@ -116,13 +124,18 @@ public class MainFrame extends JFrame {
         exit.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_Q, InputEvent.CTRL_DOWN_MASK));
 
         // listeners 
-        openItem.addActionListener(e -> openFile());
+        projectPanel.addActionListener(e -> toggleExplorer()); 
+        openItem.addActionListener(e -> openFile()); 
         closeItem.addActionListener(e -> closeCurrentTab());
-        saveItem.addActionListener(e -> saveFile());
+        saveItem.addActionListener(e -> saveFile()); 
         saveAllItem.addActionListener(e -> saveAll());
         newItem.addActionListener(e -> addNewTab());
         saveAsItem.addActionListener(e -> saveFileAs());
         exit.addActionListener(e -> closeStudio());  
+
+        darkTheme.addActionListener(e -> ChangeTheme(0));
+        pinkTheme.addActionListener(e -> ChangeTheme(1));
+        gruvboxTheme.addActionListener(e -> ChangeTheme(2));
 
         // actually to menu 
         fileMenu.add(openItem);
@@ -133,23 +146,12 @@ public class MainFrame extends JFrame {
         fileMenu.add(saveAsItem);
         fileMenu.addSeparator();
         fileMenu.add(exit);
+        viewMenu.add(projectPanel); 
+        menuBar.add(viewMenu);
         menuBar.add(fileMenu);
-
-        JMenu appearancMenu = new JMenu("Appearance");
-        JMenu themeMenu = new JMenu("Theme");
-
-        JMenuItem darkTheme = new JMenuItem("Dark");
-        JMenuItem pinkTheme = new JMenuItem("Pink");
-        JMenuItem gruvboxTheme = new JMenuItem("Gruvbox Ligth");  //vim inspired 
-
-        darkTheme.addActionListener(e -> ChangeTheme(0));
-        pinkTheme.addActionListener(e -> ChangeTheme(1));
-        gruvboxTheme.addActionListener(e -> ChangeTheme(2));
-
         themeMenu.add(darkTheme);
         themeMenu.add(pinkTheme);
         themeMenu.add(gruvboxTheme);
-
         appearancMenu.add(themeMenu);
         menuBar.add(appearancMenu);
 
@@ -300,6 +302,7 @@ public class MainFrame extends JFrame {
         explorerPanel.add(exploreButtons, BorderLayout.SOUTH);
 
         add(explorerPanel, BorderLayout.WEST);
+        explorerPanel.setVisible(false); 
     }
 
     private void addFiles(DefaultMutableTreeNode node, File folder) {
@@ -315,11 +318,23 @@ public class MainFrame extends JFrame {
         }
     }
 
+    private void toggleExplorer() {
+        explorerPanel.setVisible(!explorerPanel.isVisible());
+
+        if(!explorerPanel.isVisible()) {
+            Editor editor = getCurrentEditor(); 
+            if(editor != null ) editor.requestFocusInWindow(); 
+        }
+
+        revalidate();
+        repaint();
+    }
+
     private void TabShortcut()  {
         for ( int i = 1; i <= 9; i++) {
             int number = i;
 
-            getRootPane().getInputMap(JComponent.WHEN_IN_FOCUSED_WINDOW).put(KeyStroke.getKeyStroke(KeyEvent.VK_1 + i -1, InputEvent.CTRL_DOWN_MASK), "tab" + i ); // hardest logic so far Studio - 1:43am 12/12/26
+            getRootPane().getInputMap(JComponent.WHEN_IN_FOCUSED_WINDOW).put(KeyStroke.getKeyStroke(KeyEvent.VK_1 + i -1, InputEvent.CTRL_DOWN_MASK), "tab" + i ); // hardest logic so far Studio - 1:43am 12/12/26 
             getRootPane().getActionMap().put("tab" + i, new AbstractAction() {
                 public void actionPerformed(java.awt.event.ActionEvent e )  {
                     int index = number == 9 ? tabbedPane.getTabCount() - 1 : number - 1;
