@@ -42,17 +42,19 @@ public class MainFrame extends JFrame {
     // toolbar & taskbar both ! 
     private void Toolbar() {
         toolbar = new JPanel(new BorderLayout());
-        toolbar.setPreferredSize(new Dimension(0, 30));
+        // toolbar.setPreferredSize(new Dimension(0, 30));
         // toolbar.setBackground(new Color(30, 30, 30) );
+        toolbar.setPreferredSize(new Dimension(0, 40));
+        toolbar.setBorder(BorderFactory.createMatteBorder(1, 0, 0, 0, Themes.border));
         toolbar.setBackground(Themes.panel);
         
         JPanel actions = new JPanel(new FlowLayout(FlowLayout.CENTER, 8, 2));
         actions.setOpaque(false);
 
-        JButton newFile = new JButton();
-        JButton openFile = new JButton();
-        JButton openFolder = new JButton();
-        JButton save = new JButton(); 
+        JButton newFile = new JButton("New");
+        JButton openFile = new JButton("Open");
+        JButton openFolder = new JButton("Folder");
+        JButton save = new JButton("Save"); 
 
         newFile.addActionListener(e -> addNewTab());
         openFile.addActionListener(e -> openFile());
