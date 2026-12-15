@@ -1,4 +1,5 @@
 ﻿
+import javax.sound.sampled.Line;
 import javax.swing.*;
 import java.awt.*;
 import java.io.File;
@@ -33,7 +34,7 @@ public class Editor extends JTextArea {
                 // if( getSelectionStart() == getSelectionEnd() && caret > 0 && caret < text.length() && text.charAt(caret - 1 ) == '{' && text.charAt(caret) == '}'  ) { 
                 char before = caret > 0 ? text.charAt(caret - 1) : '\0';
                 char after = caret < text.length() ? text.charAt(caret) : '\0';
-                            
+
                 boolean betweenPair =
                         (before == '{' && after == '}') ||
                         (before == '[' && after == ']') ||
@@ -97,10 +98,7 @@ public class Editor extends JTextArea {
         //         }
         //     }
         // });
-
-        setLineWrap(false);
-        setWrapStyleWord(false);
-        setTheme();
+        
         addPair('(', ')');
         addPair('[', ']');
         addPair('"', '"');
@@ -108,6 +106,35 @@ public class Editor extends JTextArea {
         addPair('`', '`');
         addPair('<', '>');
         addPair('{', '}');
+
+        getInputMap().put(KeyStroke.getKeyStroke("TAB"), "indent");
+        getActionMap().put("indnet", new AbstractAction() {
+            public void actionPerformed(java.awt.event.ActionEvent e) { 
+                replaceSelection("    ");
+            }
+        });
+
+        getInputMap().put(KeyStroke.getKeyStroke("shift TAB"), "unindent");
+        getActionMap().put("unindent", new AbstractAction() {
+            public void actionPerformed(java.awt.event.ActionEvent e) { 
+                int caret = getCaretPosition(); 
+                String text = getText();
+                int Linestart = text.lastIndexOf('\n', caret - 1) + 1; 
+                int spaces = 0; 
+
+                while (spaces < 4 && Linestart + spaces < text.length() && text.charAt(Linestart + spaces) == ' ') {
+                    spaces++; 
+                }
+
+                if(spaces > 0 ) { 
+                    select(Linestart, Linestart + spaces);
+                    replaceSelection("");
+                }
+            }
+        });
+        setLineWrap(false);
+        setWrapStyleWord(false);
+        setTheme();
     }
 
     public void setTheme() {
