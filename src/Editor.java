@@ -111,26 +111,28 @@ public class Editor extends JTextArea {
         getInputMap().put(KeyStroke.getKeyStroke("TAB"), "indent");
         getActionMap().put("indent", new AbstractAction() {
             public void actionPerformed(java.awt.event.ActionEvent e) {
-                replaceSelection("    ");
+        //         replaceSelection("    ");
+                changeIndent(true);
             }
         });
 
         getInputMap().put(KeyStroke.getKeyStroke("shift TAB"), "unindent");
         getActionMap().put("unindent", new AbstractAction() {
             public void actionPerformed(java.awt.event.ActionEvent e) { 
-                int caret = getCaretPosition(); 
-                String text = getText();
-                int Linestart = text.lastIndexOf('\n', caret - 1) + 1; 
-                int spaces = 0; 
+        //         int caret = getCaretPosition(); 
+        //         String text = getText();
+        //         int Linestart = text.lastIndexOf('\n', caret - 1) + 1; 
+        //         int spaces = 0; 
 
-                while (spaces < 4 && Linestart + spaces < text.length() && text.charAt(Linestart + spaces) == ' ') {
-                    spaces++; 
-                }
+        //         while (spaces < 4 && Linestart + spaces < text.length() && text.charAt(Linestart + spaces) == ' ') {
+        //             spaces++; 
+        //         }
 
-                if(spaces > 0 ) { 
-                    select(Linestart, Linestart + spaces);
-                    replaceSelection("");
-                }
+        //         if(spaces > 0 ) { 
+        //             select(Linestart, Linestart + spaces);
+        //             replaceSelection("");
+        //         }
+                changeIndent(false);
             }
         });
         setLineWrap(false);
@@ -153,6 +155,65 @@ public class Editor extends JTextArea {
 
     public void setFile(File file) {
         this.file = file;
+    }
+
+    private void changeIndent(boolean indent) { 
+        int start = getSelectionStart(); 
+        int end = getSelectionEnd();
+        String text = getText();
+
+        if(start == end) {
+            int Linestart = text.lastIndexOf('\n', start - 1) + 1; 
+
+            if ( indent ) { 
+                replaceSelection("    ");
+
+            }
+            else 
+            {
+                int spaces = 0; 
+                while(spaces < 4 && Linestart + spaces < text.length() && text.charAt(Linestart + spaces) == ' ') { 
+                    // for i = 4 
+                    spaces++; 
+                }
+
+                if ( spaces > 0 ){
+                    select(Linestart, Linestart + spaces);
+                    replaceSelection("");
+                }
+            }
+
+            return ;
+        }
+
+        int firstLine = text.lastIndexOf('\n', start - 1)+ 1 ; 
+        int lastLine = text.lastIndexOf('\n', end -1 ) + 1;
+        int totalChanges = 0;
+
+        for ( int i = lastLine; i >= firstLine; ) { 
+            if ( indent) {
+                replaceRange("    ", i, i);
+                totalChanges = totalChanges + 4; 
+
+            }
+            else { 
+                int spaces = 0; 
+                
+                while (spaces < 4 && i + spaces < text.length() && text.charAt(i + spaces) == ' ') { 
+                    spaces++;
+                }
+
+                if(spaces > 0) { 
+                    replaceRange("", i, i + spaces);
+                    totalChanges += spaces;
+                }
+            }
+
+            if (i == firstLine) break;
+            i = text.lastIndexOf('\n', i - 2) + 1;
+        }
+
+        select(firstLine + (indent ? 4 : 0), end + totalChanges);
     }
 
     private void addPair(char open, char close) { 
