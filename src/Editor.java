@@ -88,6 +88,13 @@ public class Editor extends JTextArea {
         setLineWrap(false);
         setWrapStyleWord(false);
         setTheme();
+        addPair('(', ')');
+        addPair('[', ']');
+        addPair('"', '"');
+        addPair('\'', '\'');
+        addPair('`', '`');
+        addPair('<', '>');
+        addPair('{', '}');
     }
 
     public void setTheme() {
@@ -105,5 +112,53 @@ public class Editor extends JTextArea {
 
     public void setFile(File file) {
         this.file = file;
+    }
+
+    private void addPair(char open, char close) { 
+        String openAction = "open-" + (int) open; 
+        String closeAction = "close-" + (int) close; 
+
+        getInputMap().put(KeyStroke.getKeyStroke(open), openAction); 
+        getActionMap().put(openAction, new AbstractAction() {
+            public void actionPerformed(java.awt.event.ActionEvent e) {
+                int start = getSelectionStart(); 
+                int end = getSelectionEnd();
+                String selected = getSelectedText(); 
+
+                if(open == close && start == end && start < getDocument().getLength() && getText().charAt(start) == close) { 
+                    setCaretPosition(start + 1);
+                    return ; 
+                }
+
+                if (selected != null ) { 
+                    replaceSelection(open + selected + close);
+                    setCaretPosition(start + selected.length() + 2 );
+
+                }
+
+                else { 
+                    replaceSelection("" + open + close);
+                    setCaretPosition(start + 1);
+                }
+            }
+        });
+
+        if ( open != close) { 
+            getInputMap().put(KeyStroke.getKeyStroke(close), closeAction); 
+            getActionMap().put(closeAction, new AbstractAction() {
+                public void actionPerformed(java.awt.event.ActionEvent e) { 
+                    int caret = getCaretPosition(); 
+
+                    if( getSelectionStart() == getSelectionEnd() && caret < getDocument().getLength() && getText().charAt(caret) == close ) { 
+                        setCaretPosition(caret + 1);
+
+                    }
+                    else 
+                    { 
+                        replaceSelection("" + close);
+                    }
+                }
+            });
+        }
     }
 }
