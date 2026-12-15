@@ -30,7 +30,20 @@ public class Editor extends JTextArea {
                 }
 
                 String indentation = text.substring(Linestart, index);  
-                if( getSelectionStart() == getSelectionEnd() && caret > 0 && caret < text.length() && text.charAt(caret - 1 ) == '{' && text.charAt(caret) == '}'  ) { 
+                // if( getSelectionStart() == getSelectionEnd() && caret > 0 && caret < text.length() && text.charAt(caret - 1 ) == '{' && text.charAt(caret) == '}'  ) { 
+                char before = caret > 0 ? text.charAt(caret - 1) : '\0';
+                char after = caret < text.length() ? text.charAt(caret) : '\0';
+                            
+                boolean betweenPair =
+                        (before == '{' && after == '}') ||
+                        (before == '[' && after == ']') ||
+                        (before == '(' && after == ')') ||
+                        (before == '<' && after == '>') ||
+                        (before == '"' && after == '"') ||
+                        (before == '\'' && after == '\'') ||
+                        (before == '`' && after == '`');
+                if( getSelectionStart() == getSelectionEnd() && betweenPair)
+                {
                     String innerIndent = indentation + "    "; 
                     String insertion = '\n' + innerIndent + "\n" + indentation ; 
                     replaceSelection(insertion);
