@@ -44,22 +44,46 @@ public class Editor extends JTextArea {
             }
         }); 
 
-        addKeyListener(new java.awt.event.KeyAdapter() {
-            public void KeyTyped(java.awt.event.KeyEvent e) { 
-                char ch = e.getKeyChar(); 
-                //  if ( ch equals('{') ) {      ch != string actually 
-                if ( ch == '{') { 
-                   int start = getSelectionStart(); 
-                   replaceSelection("{}"); 
-                   setCaretPosition(start + 1);
-                   e.consume();
+        getInputMap().put(KeyStroke.getKeyStroke('{'), "openBrace");
+        getActionMap().put("openBrace", new AbstractAction() {
+            public void actionPerformed(java.awt.event.ActionEvent e ){ 
+                int start = getSelectionStart(); 
+
+                replaceSelection("{}"); 
+                setCaretPosition(start + 1 );
+            }
+        }); 
+
+        getInputMap().put(KeyStroke.getKeyStroke("}"), "closeBrace");
+        getActionMap().put("closeBrace", new AbstractAction() {
+            public void actionPerformed(java.awt.event.ActionEvent e ) { 
+                int caret = getCaretPosition();
+
+                if(caret < getDocument().getLength() && getText().charAt(caret) == '}') { 
+                    setCaretPosition(caret + 1);
                 }
-                else if ( ch == '}' && getCaretPosition() < getDocument().getLength() && getText().charAt(getCaretPosition()) == '}') {
-                    setCaretPosition(getCaretPosition() + 1 );
-                    e.consume();
+                else { 
+                    replaceSelection("}");
                 }
             }
         });
+        
+        // addKeyListener(new java.awt.event.KeyAdapter() {
+        //     public void KeyTyped(java.awt.event.KeyEvent e) { 
+        //         char ch = e.getKeyChar(); 
+        //         //  if ( ch equals('{') ) {      ch != string actually 
+        //         if ( ch == '{') { 
+        //            int start = getSelectionStart(); 
+        //            replaceSelection("{}"); 
+        //            setCaretPosition(start + 1);
+        //            e.consume();
+        //         }
+        //         else if ( ch == '}' && getCaretPosition() < getDocument().getLength() && getText().charAt(getCaretPosition()) == '}') {
+        //             setCaretPosition(getCaretPosition() + 1 );
+        //             e.consume();
+        //         }
+        //     }
+        // });
 
         setLineWrap(false);
         setWrapStyleWord(false);
