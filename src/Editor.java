@@ -6,6 +6,7 @@ import java.io.File;
 
 public class Editor extends JTextArea {
     private File file;
+    private static int indentSize = 4;
 
     public Editor() {
         // setFont(new Font("Monospaced", Font.PLAIN, 16));
@@ -43,9 +44,12 @@ public class Editor extends JTextArea {
                         (before == '"' && after == '"') ||
                         (before == '\'' && after == '\'') ||
                         (before == '`' && after == '`');
+                        
                 if( getSelectionStart() == getSelectionEnd() && betweenPair)
                 {
-                    String innerIndent = indentation + "    "; 
+                    // String innerIndent = indentation + "    "; 
+                    // String innerIndent = indentation + " ".repeat(size);
+                    String innerIndent = indentation + " ".repeat(indentSize);
                     String insertion = '\n' + innerIndent + "\n" + indentation ; 
                     replaceSelection(insertion);
                     setCaretPosition(caret + 1 + innerIndent.length()); 
@@ -157,6 +161,15 @@ public class Editor extends JTextArea {
         this.file = file;
     }
 
+    public static int getIndentSize() { 
+        return indentSize;
+    }
+
+    public static void setIndentSize(int size) { 
+        if ( size < 1 || size > 8) return ; 
+        indentSize = size;
+    }
+
     private void changeIndent(boolean indent) { 
         int start = getSelectionStart(); 
         int end = getSelectionEnd();
@@ -166,13 +179,14 @@ public class Editor extends JTextArea {
             int Linestart = text.lastIndexOf('\n', start - 1) + 1; 
 
             if ( indent ) { 
-                replaceSelection("    ");
+                // replaceSelection("    ");
+                replaceSelection(" ".repeat(indentSize));
 
             }
             else 
             {
                 int spaces = 0; 
-                while(spaces < 4 && Linestart + spaces < text.length() && text.charAt(Linestart + spaces) == ' ') { 
+                while(spaces < indentSize && Linestart + spaces < text.length() && text.charAt(Linestart + spaces) == ' ') { 
                     // for i = 4 
                     spaces++; 
                 }
@@ -193,13 +207,13 @@ public class Editor extends JTextArea {
         for ( int i = lastLine; i >= firstLine; ) { 
             if ( indent) {
                 replaceRange("    ", i, i);
-                totalChanges = totalChanges + 4; 
+                totalChanges = totalChanges + indentSize; 
 
             }
             else { 
                 int spaces = 0; 
-                
-                while (spaces < 4 && i + spaces < text.length() && text.charAt(i + spaces) == ' ') { 
+
+                while (spaces < indentSize && i + spaces < text.length() && text.charAt(i + spaces) == ' ') { 
                     spaces++;
                 }
 
@@ -213,7 +227,7 @@ public class Editor extends JTextArea {
             i = text.lastIndexOf('\n', i - 2) + 1;
         }
 
-        select(firstLine + (indent ? 4 : 0), end + totalChanges);
+        select(firstLine + (indent ? indentSize : 0), end + totalChanges);
     }
 
     private void addPair(char open, char close) { 

@@ -129,6 +129,7 @@ public class MainFrame extends JFrame {
         // bar 
         menuBar = new JMenuBar();
         JMenu fileMenu = new JMenu("File");
+        JMenu editorMenu = new JMenu("Editor");
         JMenu appearancMenu = new JMenu("Appearance");
         JMenu themeMenu = new JMenu("Theme");
         JMenu viewMenu = new JMenu("View"); 
@@ -138,6 +139,7 @@ public class MainFrame extends JFrame {
         JMenuItem darkTheme = new JMenuItem("Dark");
         JMenuItem pinkTheme = new JMenuItem("Pink");
         JMenuItem gruvboxTheme = new JMenuItem("Gruvbox Ligth");  //vim inspired 
+        JMenuItem indentSizeItem = new JMenuItem("Indentation Size");
         JMenuItem openItem = new JMenuItem("Open");
         JMenuItem closeItem = new JMenuItem("Close Tab");
         // JMenuItem newItem = new JMenuItem("New");
@@ -166,7 +168,25 @@ public class MainFrame extends JFrame {
         newItem.addActionListener(e -> addNewTab());
         saveAsItem.addActionListener(e -> saveFileAs());
         exit.addActionListener(e -> closeStudio());  
+        indentSizeItem.addActionListener(e -> {
+            String value = JOptionPane.showInputDialog(this, "Indentation size (1-8 spaces):", Editor.getIndentSize());
+            if ( value == null) return ; 
+            try {
+                int size = Integer.parseInt(value.trim()); 
 
+                if (size < 1 || size > 8) {
+                    JOptionPane.showMessageDialog(this, "Choose between 1 and 8.");
+                    return ;
+
+                }
+
+                Editor.setIndentSize(size);
+
+            }
+            catch(NumberFormatException ex) { 
+                JOptionPane.showMessageDialog(this, "Enter a valid number.");
+            }
+        });
         darkTheme.addActionListener(e -> ChangeTheme(0));
         pinkTheme.addActionListener(e -> ChangeTheme(1));
         gruvboxTheme.addActionListener(e -> ChangeTheme(2));
@@ -181,14 +201,16 @@ public class MainFrame extends JFrame {
         fileMenu.addSeparator();
         fileMenu.add(exit);
         viewMenu.add(projectPanel); 
-        menuBar.add(viewMenu);
-        menuBar.add(fileMenu);
+        editorMenu.add(indentSizeItem); 
         themeMenu.add(darkTheme);
         themeMenu.add(pinkTheme);
         themeMenu.add(gruvboxTheme);
         appearancMenu.add(themeMenu);
+        
+        menuBar.add(fileMenu);
+        menuBar.add(viewMenu);
+        menuBar.add(editorMenu);
         menuBar.add(appearancMenu);
-
         setJMenuBar(menuBar); 
         setMenuTheme(); 
     }
