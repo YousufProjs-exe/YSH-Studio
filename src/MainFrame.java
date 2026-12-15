@@ -404,6 +404,29 @@ public class MainFrame extends JFrame {
                 }
             });
         }
+
+        getRootPane().getInputMap(JComponent.WHEN_IN_FOCUSED_WINDOW).put(KeyStroke.getKeyStroke(KeyEvent.VK_PAGE_DOWN, InputEvent.CTRL_DOWN_MASK), "nextTab");
+        getRootPane().getActionMap().put("nextTab", new AbstractAction() {
+            public void actionPerformed(java.awt.event.ActionEvent e) {
+                int count = tabbedPane.getTabCount();
+                if(count <2 ) return ;
+
+                int index = (tabbedPane.getSelectedIndex() + 1) % count; 
+                tabbedPane.setSelectedIndex(index);
+                tabbedPane.getSelectedComponent().requestFocusInWindow();
+            }
+        });
+
+        getRootPane().getInputMap(JComponent.WHEN_IN_FOCUSED_WINDOW).put(KeyStroke.getKeyStroke(KeyEvent.VK_PAGE_UP, InputEvent.CTRL_DOWN_MASK), "previousTab"); 
+        getRootPane().getActionMap().put("previousTab", new AbstractAction() {
+            public void actionPerformed(java.awt.event.ActionEvent e) { 
+                int count = tabbedPane.getTabCount(); 
+                if (count < 2 ) return; 
+                int index = (tabbedPane.getSelectedIndex() - 1 + count) % count; 
+                tabbedPane.setSelectedIndex(index);
+                tabbedPane.getSelectedComponent().requestFocusInWindow();
+            }
+        });
     }
 
     private void TabHeader(JScrollPane scrollPane, String title) {
