@@ -107,9 +107,10 @@ public class Editor extends JTextArea {
         addPair('<', '>');
         addPair('{', '}');
 
+        setFocusTraversalKeysEnabled(false);
         getInputMap().put(KeyStroke.getKeyStroke("TAB"), "indent");
-        getActionMap().put("indnet", new AbstractAction() {
-            public void actionPerformed(java.awt.event.ActionEvent e) { 
+        getActionMap().put("indent", new AbstractAction() {
+            public void actionPerformed(java.awt.event.ActionEvent e) {
                 replaceSelection("    ");
             }
         });
