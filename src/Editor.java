@@ -29,11 +29,21 @@ public class Editor extends JTextArea {
                     
                 }
 
-                String indentation = text.substring(Linestart, index); 
-                replaceSelection('\n' + indentation);
+                String indentation = text.substring(Linestart, index);  
+                if( getSelectionStart() == getSelectionEnd() && caret > 0 && caret < text.length() && text.charAt(caret - 1 ) == '{' && text.charAt(caret) == '}'  ) { 
+                    String innerIndent = indentation + "    "; 
+                    String insertion = '\n' + innerIndent + "\n" + indentation ; 
+                    replaceSelection(insertion);
+                    setCaretPosition(caret + 1 + innerIndent.length()); 
+
+                }
+                 else{  
+                    replaceSelection('\n' + indentation); 
+
+                 }
             }
         }); 
-        
+
         setLineWrap(false);
         setWrapStyleWord(false);
         setTheme();
