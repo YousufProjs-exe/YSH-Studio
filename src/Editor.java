@@ -44,6 +44,23 @@ public class Editor extends JTextArea {
             }
         }); 
 
+        addKeyListener(new java.awt.event.KeyAdapter() {
+            public void KeyTyped(java.awt.event.KeyEvent e) { 
+                char ch = e.getKeyChar(); 
+                //  if ( ch equals('{') ) {      ch != string actually 
+                if ( ch == '{') { 
+                   int start = getSelectionStart(); 
+                   replaceSelection("{}"); 
+                   setCaretPosition(start + 1);
+                   e.consume();
+                }
+                else if ( ch == '}' && getCaretPosition() < getDocument().getLength() && getText().charAt(getCaretPosition()) == '}') {
+                    setCaretPosition(getCaretPosition() + 1 );
+                    e.consume();
+                }
+            }
+        });
+
         setLineWrap(false);
         setWrapStyleWord(false);
         setTheme();
