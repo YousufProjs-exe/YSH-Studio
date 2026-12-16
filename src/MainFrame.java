@@ -6,7 +6,6 @@ import java.io.File;
 import javax.swing.tree.*;
 import java.util.Arrays;
 import java.util.Comparator;
-import javax.swing.event.DocumentListener;
 
 public class MainFrame extends JFrame {
     JTabbedPane tabbedPane;
@@ -155,7 +154,7 @@ public class MainFrame extends JFrame {
         // shortcuts 
         projectPanel.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_B, InputEvent.CTRL_DOWN_MASK));
         findItem.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_F, InputEvent.CTRL_DOWN_MASK));
-        replaceItem.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_H, InputEvent.CTRL_DOWN_MASK));
+        // replaceItem.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_H, InputEvent.CTRL_DOWN_MASK));
         openItem.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_O, InputEvent.CTRL_DOWN_MASK));
         closeItem.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_W, InputEvent.CTRL_DOWN_MASK));
         newItem.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_N, InputEvent.CTRL_DOWN_MASK));
@@ -168,12 +167,12 @@ public class MainFrame extends JFrame {
         projectPanel.addActionListener(e -> toggleExplorer()); 
         findItem.addActionListener(e -> finditeam());
         replaceItem.addActionListener(e -> replaceitem());
-        getRootPane().getInputMap(JComponent.WHEN_IN_FOCUSED_WINDOW).put(KeyStroke.getKeyStroke(KeyEvent.VK_H, InputEvent.CTRL_DOWN_MASK), "replace");
-        getRootPane().getActionMap().put("replace", new AbstractAction() {
-            public void actionPerformed(ActionEvent e) {
-                replaceitem();
-            }
-        });
+        // getRootPane().getInputMap(JComponent.WHEN_IN_FOCUSED_WINDOW).put(KeyStroke.getKeyStroke(KeyEvent.VK_H, InputEvent.CTRL_DOWN_MASK), "replace");
+        // getRootPane().getActionMap().put("replace", new AbstractAction() {
+        //     public void actionPerformed(ActionEvent e) {
+        //         replaceitem();
+        //     }
+        // });
         openItem.addActionListener(e -> openFile()); 
         closeItem.addActionListener(e -> closeCurrentTab());
         saveItem.addActionListener(e -> saveFile()); 
@@ -281,6 +280,12 @@ public class MainFrame extends JFrame {
     }
 
     private void addEditorTab(Editor editor, String title) {
+        editor.getInputMap(JComponent.WHEN_FOCUSED).put(KeyStroke.getKeyStroke(KeyEvent.VK_H, InputEvent.CTRL_DOWN_MASK), "openReplace");
+        editor.getActionMap().put("openReplace", new AbstractAction() {
+            public void actionPerformed(ActionEvent e) {
+                replaceitem();
+            }
+        });
         JScrollPane scrollPane = EditorScrollPane(editor);
         tabbedPane.addTab(title, scrollPane);
         TabHeader(scrollPane, title);
@@ -579,10 +584,10 @@ public class MainFrame extends JFrame {
         actions.add(replaceAll);
 
         JPanel bottom = new JPanel(new BorderLayout());
-        bottom.add(fields, BorderLayout.CENTER);
-        bottom.add(bottom, BorderLayout.SOUTH);
         bottom.add(navigation, BorderLayout.NORTH);
         bottom.add(actions, BorderLayout.SOUTH);
+        dialog.add(fields, BorderLayout.CENTER);
+        dialog.add(bottom, BorderLayout.SOUTH);
 
         Runnable updateCount = () -> {
             String query = searchField.getText().toLowerCase();
