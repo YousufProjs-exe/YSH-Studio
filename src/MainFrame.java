@@ -138,7 +138,7 @@ public class MainFrame extends JFrame {
         // items
         JMenuItem projectPanel = new JMenuItem("Project Panel"); 
         JMenuItem findItem = new JMenuItem("Find");
-        JMenuItem replaItem = new JMenuItem("Replace");
+        JMenuItem replaceItem = new JMenuItem("Replace");
         JMenuItem darkTheme = new JMenuItem("Dark");
         JMenuItem pinkTheme = new JMenuItem("Pink");
         JMenuItem gruvboxTheme = new JMenuItem("Gruvbox Ligth");  //vim inspired 
@@ -155,7 +155,7 @@ public class MainFrame extends JFrame {
         // shortcuts 
         projectPanel.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_B, InputEvent.CTRL_DOWN_MASK));
         findItem.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_F, InputEvent.CTRL_DOWN_MASK));
-        replaItem.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_H, InputEvent.CTRL_DOWN_MASK));
+        replaceItem.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_H, InputEvent.CTRL_DOWN_MASK));
         openItem.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_O, InputEvent.CTRL_DOWN_MASK));
         closeItem.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_W, InputEvent.CTRL_DOWN_MASK));
         newItem.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_N, InputEvent.CTRL_DOWN_MASK));
@@ -167,7 +167,13 @@ public class MainFrame extends JFrame {
         // listeners 
         projectPanel.addActionListener(e -> toggleExplorer()); 
         findItem.addActionListener(e -> finditeam());
-        replaItem.addActionListener(e -> replaceitem());
+        replaceItem.addActionListener(e -> replaceitem());
+        getRootPane().getInputMap(JComponent.WHEN_IN_FOCUSED_WINDOW).put(KeyStroke.getKeyStroke(KeyEvent.VK_H, InputEvent.CTRL_DOWN_MASK), "replace");
+        getRootPane().getActionMap().put("replace", new AbstractAction() {
+            public void actionPerformed(ActionEvent e) {
+                replaceitem();
+            }
+        });
         openItem.addActionListener(e -> openFile()); 
         closeItem.addActionListener(e -> closeCurrentTab());
         saveItem.addActionListener(e -> saveFile()); 
@@ -210,7 +216,7 @@ public class MainFrame extends JFrame {
         viewMenu.add(projectPanel); 
         editorMenu.add(indentSizeItem); 
         editorMenu.add(findItem);
-        editorMenu.add(replaItem);
+        editorMenu.add(replaceItem);
         themeMenu.add(darkTheme);
         themeMenu.add(pinkTheme);
         themeMenu.add(gruvboxTheme);
@@ -561,7 +567,7 @@ public class MainFrame extends JFrame {
         fields.add(new JLabel("Find"));
         fields.add(searchField);
         fields.add(new JLabel("Replace"));
-        fields.add(replaceAll);
+        fields.add(replaceField);
 
         JPanel navigation = new JPanel(new FlowLayout(FlowLayout.RIGHT));
         navigation.add(countLabel);
@@ -573,6 +579,8 @@ public class MainFrame extends JFrame {
         actions.add(replaceAll);
 
         JPanel bottom = new JPanel(new BorderLayout());
+        bottom.add(fields, BorderLayout.CENTER);
+        bottom.add(bottom, BorderLayout.SOUTH);
         bottom.add(navigation, BorderLayout.NORTH);
         bottom.add(actions, BorderLayout.SOUTH);
 
