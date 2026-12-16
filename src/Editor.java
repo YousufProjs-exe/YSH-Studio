@@ -13,7 +13,7 @@ public class Editor extends JTextArea {
         // setFont(new Font("Cascadia Code", Font.PLAIN, 14));
         setFont(new Font("Menlo", Font.PLAIN, 14));
         setMargin(new Insets(12, 12, 12, 12));
-        setTabSize(4);
+        setTabSize(indentSize);
 
         getInputMap().put(KeyStroke.getKeyStroke("ENTER"), "autoIndent"); 
         getActionMap().put("autoIndent", new AbstractAction() {
@@ -170,6 +170,10 @@ public class Editor extends JTextArea {
         indentSize = size;
     }
 
+    private void refreshindentSize() { 
+        setTabSize(indentSize);
+    }
+
     private void changeIndent(boolean indent) { 
         int start = getSelectionStart(); 
         int end = getSelectionEnd();
@@ -206,8 +210,8 @@ public class Editor extends JTextArea {
 
         for ( int i = lastLine; i >= firstLine; ) { 
             if ( indent) {
-                replaceRange("    ", i, i);
-                totalChanges = totalChanges + indentSize; 
+                replaceRange("".repeat(indentSize), i, i);
+                totalChanges += indentSize; 
 
             }
             else { 
@@ -219,7 +223,7 @@ public class Editor extends JTextArea {
 
                 if(spaces > 0) { 
                     replaceRange("", i, i + spaces);
-                    totalChanges += spaces;
+                    totalChanges -= spaces;
                 }
             }
 
