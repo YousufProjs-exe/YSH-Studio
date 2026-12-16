@@ -6,6 +6,7 @@ import java.io.File;
 import javax.swing.tree.*;
 import java.util.Arrays;
 import java.util.Comparator;
+import javax.swing.event.DocumentListener;
 
 public class MainFrame extends JFrame {
     JTabbedPane tabbedPane;
@@ -136,6 +137,7 @@ public class MainFrame extends JFrame {
 
         // items
         JMenuItem projectPanel = new JMenuItem("Project Panel"); 
+        JMenuItem findItem = new JMenuItem("Find");
         JMenuItem darkTheme = new JMenuItem("Dark");
         JMenuItem pinkTheme = new JMenuItem("Pink");
         JMenuItem gruvboxTheme = new JMenuItem("Gruvbox Ligth");  //vim inspired 
@@ -151,6 +153,7 @@ public class MainFrame extends JFrame {
 
         // shortcuts 
         projectPanel.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_B, InputEvent.CTRL_DOWN_MASK));
+        findItem.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_F, InputEvent.CTRL_DOWN_MASK));
         openItem.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_O, InputEvent.CTRL_DOWN_MASK));
         closeItem.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_W, InputEvent.CTRL_DOWN_MASK));
         newItem.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_N, InputEvent.CTRL_DOWN_MASK));
@@ -161,6 +164,7 @@ public class MainFrame extends JFrame {
 
         // listeners 
         projectPanel.addActionListener(e -> toggleExplorer()); 
+        findItem.addActionListener(e -> finditeam());
         openItem.addActionListener(e -> openFile()); 
         closeItem.addActionListener(e -> closeCurrentTab());
         saveItem.addActionListener(e -> saveFile()); 
@@ -202,6 +206,7 @@ public class MainFrame extends JFrame {
         fileMenu.add(exit);
         viewMenu.add(projectPanel); 
         editorMenu.add(indentSizeItem); 
+        editorMenu.add(findItem);
         themeMenu.add(darkTheme);
         themeMenu.add(pinkTheme);
         themeMenu.add(gruvboxTheme);
@@ -407,6 +412,126 @@ public class MainFrame extends JFrame {
 
         revalidate();
         repaint();
+    }
+
+    private void finditeam(){
+        Editor editor = getCurrentEditor();
+        if(editor == null) return ;
+
+        JDialog dialog = new JDialog(this, "Find in File", false);
+        dialog.setLayout(new BorderLayout(8, 8));
+
+        JTextField searchField = new JTextField(22);
+        JLabel countLabel = new JLabel("0 matches"); 
+
+        JButton prev = new JButton("Previous");
+        JButton next = new JButton("Next");
+
+        JPanel searchPanel = new JPanel(new BorderLayout(6, 0));
+        searchPanel.setBorder(BorderFactory.createEmptyBorder(10, 10,5, 10));
+        searchPanel.add(searchField, BorderLayout.CENTER);
+        searchPanel.add(countLabel, BorderLayout.EAST); 
+
+        JPanel buttons = new JPanel(new FlowLayout(FlowLayout.RIGHT)); 
+        buttons.add(prev); 
+        buttons.add(next);
+
+        dialog.add(searchPanel, BorderLayout.CENTER);
+        dialog.add(buttons, BorderLayout.SOUTH);
+
+        final int[] currentMatch = {-1}; 
+        final int[] matchCount = {0}; 
+
+        Runnable updateMatches =  () -> {
+            String query = searchField.getText(); 
+            String content = editor.getText().toLowerCase();
+            query = query.toLowerCase(); 
+
+            matchCount[0] = 0; 
+            currentMatch[0] = -1;
+
+            if(!query.isEmpty()) {
+                int index =0;
+                while ((index = content.indexOf(query, index)) != -1) {
+                    matchCount[0]++; 
+                    index += query.length(); 
+                    
+                }
+            }
+            countLabel.setText(" " + matchCount[0] + " matches ");
+        };
+
+        Runnable findNext = () -> { 
+            String query = searchField.getText();
+            if ( query.isEmpty() || matchCount[0] == 0) return;
+
+            String content = editor.getText().toLowerCase(); 
+            int start = editor.getCaretPosition(); 
+
+            int index = content.indexOf(query.toLowerCase(), start);
+
+            if (index == -1) {
+                index = content.indexOf(query.toLowerCase());
+            }
+
+            if (index != -1) {
+                editor.requestFocusInWindow();
+                editor.select(index, index + query.length() ); 
+                currentMatch[0] = index;
+            }
+        };
+
+        Runnable findprevious = () -> {
+            String query = searchField.getText();
+            if (query.isEmpty() || matchCount[0] == 0 ) {
+                return ;
+            }
+
+            String content = editor.getText().toLowerCase();
+            int start = Math.max(0, editor.getCaretPosition() - query.length() - 1);
+
+            int index = content.lastIndexOf(query.toLowerCase(), start);
+
+            if (index == -1 ) {
+                index = content.lastIndexOf(query.toLowerCase());
+
+            }
+
+            if (index != -1) {
+                editor.requestFocusInWindow();
+                editor.select(index, index + query.length());
+                currentMatch[0] = index;
+            }
+        };
+
+        searchField.getDocument().addDocumentListener(new DocumentListener() {
+            public void insertUpdate(javax.swing.event.DocumentEvent e) { 
+                updateMatches.run();
+            }
+            public void removeUpdate(javax.swing.event.DocumentEvent e) {
+                updateMatches.run();
+            }
+            public void changedUpdate(javax.swing.event.DocumentEvent e) {
+                updateMatches.run();
+            }
+        });
+
+        searchField.addActionListener(e -> findNext.run());
+        next.addActionListener(e -> findNext.run());
+        prev.addActionListener(e -> findprevious.run());
+
+        dialog.getRootPane().getActionMap().put("closeFind", new AbstractAction() {
+            public void actionPerformed(ActionEvent e) { 
+                dialog.dispose();
+                editor.requestFocusInWindow();
+            }
+        });
+
+        dialog.pack();
+        dialog.setLocationRelativeTo(this);
+        dialog.setVisible(true);
+        searchField.requestFocusInWindow();
+
     }
 
     private void TabShortcut()  {
