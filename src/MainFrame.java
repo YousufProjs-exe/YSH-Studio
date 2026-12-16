@@ -138,6 +138,7 @@ public class MainFrame extends JFrame {
         // items
         JMenuItem projectPanel = new JMenuItem("Project Panel"); 
         JMenuItem findItem = new JMenuItem("Find");
+        JMenuItem replaItem = new JMenuItem("Replace");
         JMenuItem darkTheme = new JMenuItem("Dark");
         JMenuItem pinkTheme = new JMenuItem("Pink");
         JMenuItem gruvboxTheme = new JMenuItem("Gruvbox Ligth");  //vim inspired 
@@ -154,6 +155,7 @@ public class MainFrame extends JFrame {
         // shortcuts 
         projectPanel.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_B, InputEvent.CTRL_DOWN_MASK));
         findItem.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_F, InputEvent.CTRL_DOWN_MASK));
+        replaItem.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_H, InputEvent.CTRL_DOWN_MASK));
         openItem.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_O, InputEvent.CTRL_DOWN_MASK));
         closeItem.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_W, InputEvent.CTRL_DOWN_MASK));
         newItem.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_N, InputEvent.CTRL_DOWN_MASK));
@@ -165,6 +167,7 @@ public class MainFrame extends JFrame {
         // listeners 
         projectPanel.addActionListener(e -> toggleExplorer()); 
         findItem.addActionListener(e -> finditeam());
+        replaItem.addActionListener(e -> replaceitem());
         openItem.addActionListener(e -> openFile()); 
         closeItem.addActionListener(e -> closeCurrentTab());
         saveItem.addActionListener(e -> saveFile()); 
@@ -207,6 +210,7 @@ public class MainFrame extends JFrame {
         viewMenu.add(projectPanel); 
         editorMenu.add(indentSizeItem); 
         editorMenu.add(findItem);
+        editorMenu.add(replaItem);
         themeMenu.add(darkTheme);
         themeMenu.add(pinkTheme);
         themeMenu.add(gruvboxTheme);
@@ -532,6 +536,171 @@ public class MainFrame extends JFrame {
         dialog.setVisible(true);
         searchField.requestFocusInWindow();
 
+    }
+
+    private void replaceitem() {
+        Editor editor = getCurrentEditor();
+        if (editor == null) {
+            return ;    
+        }
+
+        JDialog dialog = new JDialog(this, "Replace in Flie", false);
+        dialog.setLayout(new BorderLayout(8, 8));
+
+        JTextField searchField = new JTextField(22);
+        JTextField replaceField = new JTextField(22);
+        JLabel countLabel = new JLabel("0 matches");
+
+        JButton prev = new JButton("Previous");
+        JButton nxt = new JButton("Next");
+        JButton replace = new JButton("Repalce");
+        JButton replaceAll = new JButton("Replace All");
+
+        JPanel fields = new JPanel(new GridLayout(2, 2, 6, 6));
+        fields.setBorder(BorderFactory.createEmptyBorder(10, 10, 5, 10));
+        fields.add(new JLabel("Find"));
+        fields.add(searchField);
+        fields.add(new JLabel("Replace"));
+        fields.add(replaceAll);
+
+        JPanel navigation = new JPanel(new FlowLayout(FlowLayout.RIGHT));
+        navigation.add(countLabel);
+        navigation.add(prev);
+        navigation.add(nxt);
+
+        JPanel actions = new JPanel(new FlowLayout(FlowLayout.RIGHT));
+        actions.add(replace);
+        actions.add(replaceAll);
+
+        JPanel bottom = new JPanel(new BorderLayout());
+        bottom.add(navigation, BorderLayout.NORTH);
+        bottom.add(actions, BorderLayout.SOUTH);
+
+        Runnable updateCount = () -> {
+            String query = searchField.getText().toLowerCase();
+            String content = editor.getText().toLowerCase();
+
+            int count = 0;
+            int index = 0;
+
+            if (!query.isEmpty()) {
+                while ((index = content.indexOf(query, index)) != -1 ) {
+                    count++;
+                    index += query.length();
+                }
+            }
+
+            countLabel.setText(count + "  matches");
+        };
+
+        Runnable findNext = () -> {
+            String query = searchField.getText();
+            if (query.isEmpty()) {
+                return ;    
+            }
+
+            String content = editor.getText().toLowerCase();
+            int index = content.indexOf(query.toLowerCase(), editor.getCaretPosition());
+
+            if (index == -1) {
+                index = content.indexOf(query.toLowerCase());
+            }
+
+            if (index != -1) {
+                editor.requestFocusInWindow();
+                editor.select(index, index + query.length());
+            }
+        };
+
+        Runnable findPrevious = () -> {
+            String query = searchField.getText();
+            if (query.isEmpty()) {
+                return ;
+            }
+
+            String content = editor.getText().toLowerCase();
+            int start = Math.max(0, editor.getCaretPosition() - query.length() - 1);
+            int index = content.lastIndexOf(query.toLowerCase(), start);
+
+            if (index == -1) {
+                index = content.lastIndexOf(query.toLowerCase());
+            }
+
+            if (index != -1) {
+                editor.requestFocusInWindow();
+                editor.select(index, index + query.length());
+            }
+
+        };
+        searchField.getDocument().addDocumentListener(new DocumentListener() {
+            public void insertUpdate(DocumentEvent e) {
+                updateCount.run();
+            }
+            public void removeUpdate(DocumentEvent e) {
+                updateCount.run();
+            }
+            public void changedUpdate(DocumentEvent e) {
+                updateCount.run();
+            }
+        });
+
+        nxt.addActionListener(e -> findNext.run());
+        prev.addActionListener(e -> findPrevious.run());
+        searchField.addActionListener(e -> findNext.run());
+        replace.addActionListener(e -> {
+            String query = searchField.getText();
+            if (query.isEmpty()) {
+                return ;
+            }
+
+            String selected = editor.getSelectedText();
+
+            if (selected != null && selected.equalsIgnoreCase(query)) {
+                editor.replaceSelection(replaceField.getText());
+            }
+
+            findNext.run();
+            updateCount.run();  
+        });
+        replaceAll.addActionListener(e -> {
+
+            String query = searchField.getText();
+            if (query.isEmpty()) {
+                return;
+            }
+
+            String content = editor.getText();
+            String lowerContent = content.toLowerCase();
+            String lowerQuery = query.toLowerCase();
+            String replacement = replaceField.getText();
+
+            StringBuilder result = new StringBuilder();
+            int start = 0;
+            int index;
+
+            while ((index = lowerContent.indexOf(lowerQuery, start)) != -1  ) {
+                result.append(content, start, index);
+                result.append(replacement);
+                start = index + query.length();
+            }
+
+            result.append(content.substring(start));
+            editor.setText(result.toString());
+            updateCount.run();
+        });
+
+        dialog.getRootPane().getInputMap(JComponent.WHEN_IN_FOCUSED_WINDOW).put(KeyStroke.getKeyStroke(KeyEvent.VK_ESCAPE, 0), "closeReplace");
+        dialog.getRootPane().getActionMap().put("closeReplace", new AbstractAction() {
+            public void actionPerformed(ActionEvent e) {
+                dialog.dispose();
+                editor.requestFocusInWindow();
+            }
+        });
+
+        dialog.pack();
+        dialog.setLocationRelativeTo(this);
+        dialog.setVisible(true);
+        searchField.requestFocusInWindow();
     }
 
     private void TabShortcut()  {
