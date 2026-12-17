@@ -138,6 +138,7 @@ public class MainFrame extends JFrame {
         JMenuItem projectPanel = new JMenuItem("Project Panel"); 
         JMenuItem findItem = new JMenuItem("Find");
         JMenuItem replaceItem = new JMenuItem("Replace");
+        JMenuItem goTo = new JMenuItem("Go To Line");
         JMenuItem darkTheme = new JMenuItem("Dark");
         JMenuItem pinkTheme = new JMenuItem("Pink");
         JMenuItem gruvboxTheme = new JMenuItem("Gruvbox Ligth");  //vim inspired 
@@ -173,6 +174,7 @@ public class MainFrame extends JFrame {
         //         replaceitem();
         //     }
         // });
+        goTo.addActionListener(e -> goToLine());
         openItem.addActionListener(e -> openFile()); 
         closeItem.addActionListener(e -> closeCurrentTab());
         saveItem.addActionListener(e -> saveFile()); 
@@ -216,6 +218,7 @@ public class MainFrame extends JFrame {
         editorMenu.add(indentSizeItem); 
         editorMenu.add(findItem);
         editorMenu.add(replaceItem);
+        editorMenu.add(goTo);
         themeMenu.add(darkTheme);
         themeMenu.add(pinkTheme);
         themeMenu.add(gruvboxTheme);
@@ -284,6 +287,11 @@ public class MainFrame extends JFrame {
         editor.getActionMap().put("openReplace", new AbstractAction() {
             public void actionPerformed(ActionEvent e) {
                 replaceitem();
+            }
+        });
+        editor.getActionMap().put("goTo", new AbstractAction() {
+            public void actionPerformed(ActionEvent e) {
+                goToLine();
             }
         });
         JScrollPane scrollPane = EditorScrollPane(editor);
@@ -714,6 +722,38 @@ public class MainFrame extends JFrame {
         dialog.setLocationRelativeTo(this);
         dialog.setVisible(true);
         searchField.requestFocusInWindow();
+    }
+
+    private void goToLine() {
+        Editor editor = getCurrentEditor();
+        if (editor == null) {
+            return ;
+        }
+
+        String input = JOptionPane.showInputDialog(this, "Enter line number", "Go to Line", JOptionPane.PLAIN_MESSAGE);
+
+        if (input == null || input.trim().isEmpty()) {
+            return; 
+        }
+
+        try { 
+            int line = Integer.parseInt(input.trim() ); 
+
+            if (line < 1 || line > editor.getLineCount()) { 
+                JOptionPane.showMessageDialog(this, "Line number out of range :?");
+                return; 
+            }
+
+            int pos = editor.getLineStartOffset(line -1);
+            editor.setCaretPosition(pos);
+            editor.requestFocusInWindow();
+        }
+        catch (NumberFormatException ex) {
+            JOptionPane.showMessageDialog(this, "Enter a valid line nummber :D");
+        }
+        catch (javax.swing.text.BadLocationException ex) {
+            JOptionPane.showMessageDialog(this, "Could not navigate to line.");
+        }
     }
 
     private void TabShortcut()  {
