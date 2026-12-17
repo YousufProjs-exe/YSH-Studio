@@ -18,11 +18,13 @@ public class MainFrame extends JFrame {
     JLabel folderName;
     JLabel fileStatus; 
     JMenuBar menuBar;
+    JTree fileTree;
+    JCheckBoxMenuItem wordWrapItem;
     CardLayout editorLayout;
     EmptyPage emptyPage;
-    JTree fileTree;
     File workspace;
     int fileCount = 0;
+    boolean wordWrap = false;
 
     public MainFrame() {
         Themes.Dark();
@@ -139,6 +141,7 @@ public class MainFrame extends JFrame {
         JMenuItem findItem = new JMenuItem("Find");
         JMenuItem replaceItem = new JMenuItem("Replace");
         JMenuItem goTo = new JMenuItem("Go To Line");
+        wordWrapItem = new JCheckBoxMenuItem("Word Wrap");
         JMenuItem darkTheme = new JMenuItem("Dark");
         JMenuItem pinkTheme = new JMenuItem("Pink");
         JMenuItem gruvboxTheme = new JMenuItem("Gruvbox Ligth");  //vim inspired 
@@ -156,6 +159,7 @@ public class MainFrame extends JFrame {
         projectPanel.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_B, InputEvent.CTRL_DOWN_MASK));
         findItem.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_F, InputEvent.CTRL_DOWN_MASK));
         // replaceItem.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_H, InputEvent.CTRL_DOWN_MASK));
+        wordWrapItem.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_W, InputEvent.CTRL_DOWN_MASK | InputEvent.ALT_DOWN_MASK));
         openItem.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_O, InputEvent.CTRL_DOWN_MASK));
         closeItem.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_W, InputEvent.CTRL_DOWN_MASK));
         newItem.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_N, InputEvent.CTRL_DOWN_MASK));
@@ -175,6 +179,7 @@ public class MainFrame extends JFrame {
         //     }
         // });
         goTo.addActionListener(e -> goToLine());
+        wordWrapItem.addActionListener(e -> toggleWordWrap(wordWrapItem.isSelected()));
         openItem.addActionListener(e -> openFile()); 
         closeItem.addActionListener(e -> closeCurrentTab());
         saveItem.addActionListener(e -> saveFile()); 
@@ -219,6 +224,7 @@ public class MainFrame extends JFrame {
         editorMenu.add(findItem);
         editorMenu.add(replaceItem);
         editorMenu.add(goTo);
+        editorMenu.add(wordWrapItem);
         themeMenu.add(darkTheme);
         themeMenu.add(pinkTheme);
         themeMenu.add(gruvboxTheme);
@@ -283,13 +289,21 @@ public class MainFrame extends JFrame {
     }
 
     private void addEditorTab(Editor editor, String title) {
+        editor.setLineWrap(wordWrap);
+        editor.setWrapStyleWord(wordWrap);
+        editor.getInputMap(JComponent.WHEN_FOCUSED).put(KeyStroke.getKeyStroke(KeyEvent.VK_W, InputEvent.CTRL_DOWN_MASK | InputEvent.ALT_DOWN_MASK), "toggleWordWrap");
         editor.getInputMap(JComponent.WHEN_FOCUSED).put(KeyStroke.getKeyStroke(KeyEvent.VK_H, InputEvent.CTRL_DOWN_MASK), "openReplace");
+        editor.getInputMap(JComponent.WHEN_FOCUSED).put(KeyStroke.getKeyStroke(KeyEvent.VK_G, InputEvent.CTRL_DOWN_MASK), "goTo");
+        editor.getActionMap().put("toggleWordWrap", new AbstractAction() {
+            public void actionPerformed(ActionEvent e) {
+                toggleWordWrap(!wordWrap);
+            }
+        });
         editor.getActionMap().put("openReplace", new AbstractAction() {
             public void actionPerformed(ActionEvent e) {
                 replaceitem();
             }
         });
-        editor.getInputMap(JComponent.WHEN_FOCUSED).put(KeyStroke.getKeyStroke(KeyEvent.VK_G, InputEvent.CTRL_DOWN_MASK), "goTo");
         editor.getActionMap().put("goTo", new AbstractAction() {
             public void actionPerformed(ActionEvent e) {
                 goToLine();
@@ -754,6 +768,27 @@ public class MainFrame extends JFrame {
         }
         catch (javax.swing.text.BadLocationException ex) {
             JOptionPane.showMessageDialog(this, "Could not navigate to line.");
+        }
+    }
+
+    private void toggleWordWrap(boolean enabled){ 
+        wordWrap = enabled;
+        wordWrapItem.setSelected(enabled);
+
+        for(int i = 0; i < tabbedPane.getTabCount(); i ++) {
+            Component component = tabbedPane.getComponentAt(i);
+
+            if (!(component instanceof JScrollPane)) {
+                continue;
+            }
+
+            Component view = ((JScrollPane) component).getViewport().getView(); 
+
+            if (view instanceof Editor) {
+                Editor editor = (Editor) view;
+                editor.setLineWrap(enabled);
+                editor.setWrapStyleWord(enabled);
+            }
         }
     }
 
