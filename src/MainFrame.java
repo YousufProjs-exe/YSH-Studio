@@ -289,6 +289,7 @@ public class MainFrame extends JFrame {
                 replaceitem();
             }
         });
+        editor.getInputMap(JComponent.WHEN_FOCUSED).put(KeyStroke.getKeyStroke(KeyEvent.VK_G, InputEvent.CTRL_DOWN_MASK), "goTo");
         editor.getActionMap().put("goTo", new AbstractAction() {
             public void actionPerformed(ActionEvent e) {
                 goToLine();
