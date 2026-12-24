@@ -298,7 +298,7 @@ public class MainFrame extends JFrame {
         editor.setLineWrap(wordWrap);
         editor.setWrapStyleWord(wordWrap);
         editor.getInputMap(JComponent.WHEN_FOCUSED).put(KeyStroke.getKeyStroke(KeyEvent.VK_W, InputEvent.CTRL_DOWN_MASK | InputEvent.ALT_DOWN_MASK), "toggleWordWrap");
-        editor.getInputMap(JComponent.WHEN_FOCUSED).put(KeyStroke.getKeyStroke(KeyEvent.VK_L, InputEvent.CTRL_DOWN_MASK | InputEvent.ALT_DOWN_MASK), "toggleLineNumbers");
+        // editor.getInputMap(JComponent.WHEN_FOCUSED).put(KeyStroke.getKeyStroke(KeyEvent.VK_L, InputEvent.CTRL_DOWN_MASK | InputEvent.ALT_DOWN_MASK), "toggleLineNumbers");
         editor.getInputMap(JComponent.WHEN_FOCUSED).put(KeyStroke.getKeyStroke(KeyEvent.VK_H, InputEvent.CTRL_DOWN_MASK), "openReplace");
         editor.getInputMap(JComponent.WHEN_FOCUSED).put(KeyStroke.getKeyStroke(KeyEvent.VK_G, InputEvent.CTRL_DOWN_MASK), "goTo");
         editor.getActionMap().put("toggleWordWrap", new AbstractAction() {
@@ -309,7 +309,7 @@ public class MainFrame extends JFrame {
 
         editor.getActionMap().put("toggleLineNumbers", new AbstractAction() {
             public void actionPerformed(ActionEvent e) {
-                toggleWordWrap(!showLineNumbers);
+                toggleLineNumbers(!showLineNumbers);
             }
         });
 
