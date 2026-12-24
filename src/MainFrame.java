@@ -809,21 +809,22 @@ public class MainFrame extends JFrame {
     private void toggleLineNumbers(boolean enabled) {
         showLineNumbers = enabled;
         lineNumbersItem.setSelected(enabled);
-    
+
         for (int i = 0; i < tabbedPane.getTabCount(); i++) {
             Component component = tabbedPane.getComponentAt(i);
-        
+
             if (!(component instanceof JScrollPane)) continue;
-        
+
             JScrollPane scrollPane = (JScrollPane) component;
-            Gutter gutter = (Gutter) scrollPane.getClientProperty("lineNumberGutter");
-        
-            if (gutter != null) {
-                scrollPane.setRowHeaderView(null);
-                if (enabled) {
-                    scrollPane.setRowHeaderView(gutter);
-                }
-            }
+            JViewport rowHeader = scrollPane.getRowHeader();
+
+            if (rowHeader == null) continue;
+
+            rowHeader.setPreferredSize(enabled ? null : new Dimension(0, 0));
+            rowHeader.setVisible(enabled);
+
+            scrollPane.revalidate();
+            scrollPane.repaint();
         }
     }
 
