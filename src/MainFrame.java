@@ -809,19 +809,20 @@ public class MainFrame extends JFrame {
     private void toggleLineNumbers(boolean enabled) {
         showLineNumbers = enabled;
         lineNumbersItem.setSelected(enabled);
-        int i = 0;
-        for(i = 0; i < tabbedPane.getTabCount(); i ++) {
+    
+        for (int i = 0; i < tabbedPane.getTabCount(); i++) {
             Component component = tabbedPane.getComponentAt(i);
-
-            if (!(component instanceof JScrollPane)) {
-                continue;
-            }
-
+        
+            if (!(component instanceof JScrollPane)) continue;
+        
             JScrollPane scrollPane = (JScrollPane) component;
             Gutter gutter = (Gutter) scrollPane.getClientProperty("lineNumberGutter");
-
+        
             if (gutter != null) {
-                scrollPane.setRowHeaderView(enabled ? gutter : null);
+                scrollPane.setRowHeaderView(null);
+                if (enabled) {
+                    scrollPane.setRowHeaderView(gutter);
+                }
             }
         }
     }
@@ -867,10 +868,22 @@ public class MainFrame extends JFrame {
             }
         });
 
-        getRootPane().getInputMap(JComponent.WHEN_IN_FOCUSED_WINDOW).put(KeyStroke.getKeyStroke(KeyEvent.VK_L, InputEvent.CTRL_DOWN_MASK | InputEvent.ALT_DOWN_MASK), "toggleLineNumbers");
+        // getRootPane().getInputMap(JComponent.WHEN_IN_FOCUSED_WINDOW).put(KeyStroke.getKeyStroke(KeyEvent.VK_L, InputEvent.CTRL_DOWN_MASK | InputEvent.ALT_DOWN_MASK), "toggleLineNumbers");
+        // getRootPane().getActionMap().put("toggleLineNumbers", new AbstractAction() {
+        //     public void actionPerformed(ActionEvent e) {
+        //         lineNumbersItem.doClick();
+        //     }
+        // });
+
+        getRootPane().getInputMap(JComponent.WHEN_IN_FOCUSED_WINDOW).put(
+            KeyStroke.getKeyStroke(KeyEvent.VK_L,
+                InputEvent.CTRL_DOWN_MASK | InputEvent.ALT_DOWN_MASK),
+            "toggleLineNumbers"
+        );
+
         getRootPane().getActionMap().put("toggleLineNumbers", new AbstractAction() {
             public void actionPerformed(ActionEvent e) {
-                lineNumbersItem.doClick();
+                toggleLineNumbers(!showLineNumbers);
             }
         });
 
