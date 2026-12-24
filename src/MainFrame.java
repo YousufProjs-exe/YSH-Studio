@@ -163,7 +163,7 @@ public class MainFrame extends JFrame {
         findItem.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_F, InputEvent.CTRL_DOWN_MASK));
         // replaceItem.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_H, InputEvent.CTRL_DOWN_MASK));
         wordWrapItem.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_W, InputEvent.CTRL_DOWN_MASK | InputEvent.ALT_DOWN_MASK));
-        lineNumbersItem.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_L, InputEvent.CTRL_DOWN_MASK | InputEvent.ALT_DOWN_MASK));
+        // lineNumbersItem.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_L, InputEvent.CTRL_DOWN_MASK | InputEvent.ALT_DOWN_MASK));
         openItem.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_O, InputEvent.CTRL_DOWN_MASK));
         closeItem.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_W, InputEvent.CTRL_DOWN_MASK));
         newItem.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_N, InputEvent.CTRL_DOWN_MASK));
@@ -307,11 +307,11 @@ public class MainFrame extends JFrame {
             }
         });
 
-        editor.getActionMap().put("toggleLineNumbers", new AbstractAction() {
-            public void actionPerformed(ActionEvent e) {
-                toggleLineNumbers(!showLineNumbers);
-            }
-        });
+        // editor.getActionMap().put("toggleLineNumbers", new AbstractAction() {
+        //     public void actionPerformed(ActionEvent e) {
+        //         toggleLineNumbers(!showLineNumbers);
+        //     }
+        // });
 
         editor.getActionMap().put("openReplace", new AbstractAction() {
             public void actionPerformed(ActionEvent e) {
@@ -866,6 +866,14 @@ public class MainFrame extends JFrame {
                 tabbedPane.getSelectedComponent().requestFocusInWindow();
             }
         });
+
+        getRootPane().getInputMap(JComponent.WHEN_IN_FOCUSED_WINDOW).put(KeyStroke.getKeyStroke(KeyEvent.VK_L, InputEvent.CTRL_DOWN_MASK | InputEvent.ALT_DOWN_MASK), "toggleLineNumbers");
+        getRootPane().getActionMap().put("toggleLineNumbers", new AbstractAction() {
+            public void actionPerformed(ActionEvent e) {
+                lineNumbersItem.doClick();
+            }
+        });
+
     }
 
     private void TabHeader(JScrollPane scrollPane, String title) {
