@@ -20,11 +20,13 @@ public class MainFrame extends JFrame {
     JMenuBar menuBar;
     JTree fileTree;
     JCheckBoxMenuItem wordWrapItem;
+    JCheckBoxMenuItem lineNumbersItem;
     CardLayout editorLayout;
     EmptyPage emptyPage;
     File workspace;
     int fileCount = 0;
     boolean wordWrap = false;
+    boolean showLineNumbers = true;
 
     public MainFrame() {
         Themes.Dark();
@@ -142,6 +144,7 @@ public class MainFrame extends JFrame {
         JMenuItem replaceItem = new JMenuItem("Replace");
         JMenuItem goTo = new JMenuItem("Go To Line");
         wordWrapItem = new JCheckBoxMenuItem("Word Wrap");
+        lineNumbersItem = new JCheckBoxMenuItem("Line Numbers", true);
         JMenuItem darkTheme = new JMenuItem("Dark");
         JMenuItem pinkTheme = new JMenuItem("Pink");
         JMenuItem gruvboxTheme = new JMenuItem("Gruvbox Ligth");  //vim inspired 
@@ -160,6 +163,7 @@ public class MainFrame extends JFrame {
         findItem.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_F, InputEvent.CTRL_DOWN_MASK));
         // replaceItem.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_H, InputEvent.CTRL_DOWN_MASK));
         wordWrapItem.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_W, InputEvent.CTRL_DOWN_MASK | InputEvent.ALT_DOWN_MASK));
+        lineNumbersItem.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_L, InputEvent.CTRL_DOWN_MASK | InputEvent.ALT_DOWN_MASK));
         openItem.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_O, InputEvent.CTRL_DOWN_MASK));
         closeItem.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_W, InputEvent.CTRL_DOWN_MASK));
         newItem.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_N, InputEvent.CTRL_DOWN_MASK));
@@ -180,6 +184,7 @@ public class MainFrame extends JFrame {
         // });
         goTo.addActionListener(e -> goToLine());
         wordWrapItem.addActionListener(e -> toggleWordWrap(wordWrapItem.isSelected()));
+        lineNumbersItem.addActionListener(e -> toggleLineNumbers(lineNumbersItem.isSelected()));
         openItem.addActionListener(e -> openFile()); 
         closeItem.addActionListener(e -> closeCurrentTab());
         saveItem.addActionListener(e -> saveFile()); 
@@ -225,6 +230,7 @@ public class MainFrame extends JFrame {
         editorMenu.add(replaceItem);
         editorMenu.add(goTo);
         editorMenu.add(wordWrapItem);
+        editorMenu.add(lineNumbersItem);
         themeMenu.add(darkTheme);
         themeMenu.add(pinkTheme);
         themeMenu.add(gruvboxTheme);
@@ -292,6 +298,7 @@ public class MainFrame extends JFrame {
         editor.setLineWrap(wordWrap);
         editor.setWrapStyleWord(wordWrap);
         editor.getInputMap(JComponent.WHEN_FOCUSED).put(KeyStroke.getKeyStroke(KeyEvent.VK_W, InputEvent.CTRL_DOWN_MASK | InputEvent.ALT_DOWN_MASK), "toggleWordWrap");
+        editor.getInputMap(JComponent.WHEN_FOCUSED).put(KeyStroke.getKeyStroke(KeyEvent.VK_L, InputEvent.CTRL_DOWN_MASK | InputEvent.ALT_DOWN_MASK), "toggleLineNumbers");
         editor.getInputMap(JComponent.WHEN_FOCUSED).put(KeyStroke.getKeyStroke(KeyEvent.VK_H, InputEvent.CTRL_DOWN_MASK), "openReplace");
         editor.getInputMap(JComponent.WHEN_FOCUSED).put(KeyStroke.getKeyStroke(KeyEvent.VK_G, InputEvent.CTRL_DOWN_MASK), "goTo");
         editor.getActionMap().put("toggleWordWrap", new AbstractAction() {
@@ -299,6 +306,13 @@ public class MainFrame extends JFrame {
                 toggleWordWrap(!wordWrap);
             }
         });
+
+        editor.getActionMap().put("toggleLineNumbers", new AbstractAction() {
+            public void actionPerformed(ActionEvent e) {
+                toggleWordWrap(!showLineNumbers);
+            }
+        });
+
         editor.getActionMap().put("openReplace", new AbstractAction() {
             public void actionPerformed(ActionEvent e) {
                 replaceitem();
@@ -792,6 +806,26 @@ public class MainFrame extends JFrame {
         }
     }
 
+    private void toggleLineNumbers(boolean enabled) {
+        showLineNumbers = enabled;
+        lineNumbersItem.setSelected(enabled);
+        int i = 0;
+        for(i = 0; i < tabbedPane.getTabCount(); i ++) {
+            Component component = tabbedPane.getComponentAt(i);
+
+            if (!(component instanceof JScrollPane)) {
+                continue;
+            }
+
+            JScrollPane scrollPane = (JScrollPane) component;
+            Gutter gutter = (Gutter) scrollPane.getClientProperty("lineNumberGutter");
+
+            if (gutter != null) {
+                scrollPane.setRowHeaderView(enabled ? gutter : null);
+            }
+        }
+    }
+
     private void TabShortcut()  {
         for ( int i = 1; i <= 9; i++) {
             int number = i;
@@ -885,7 +919,10 @@ public class MainFrame extends JFrame {
 
         JScrollPane scrollPane = new JScrollPane(editor);
         scrollPane.setBorder(null);
-        scrollPane.setRowHeaderView(new Gutter(editor));
+        
+        Gutter gutter = new Gutter(editor);
+        scrollPane.putClientProperty("lineNumberGutter", gutter);
+        scrollPane.setRowHeaderView(showLineNumbers ? gutter : null);
 
         JPanel statusBar = new JPanel();
         statusBar.setPreferredSize(new Dimension(0, 24));
