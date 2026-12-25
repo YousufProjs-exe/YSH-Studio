@@ -24,6 +24,18 @@ public class YSHTerminal extends JPanel {
         terminal.setLineWrap(true);
         ((AbstractDocument) terminal.getDocument()).setDocumentFilter(new TerminalFilter());
 
+        terminal.addKeyListener(new KeyAdapter() {
+            @Override
+            public void keyPressed(KeyEvent e) {
+                if (e.getKeyCode() == KeyEvent.VK_ENTER) {
+                    e.consume();
+                    terminal.append("\n");
+
+                    String command = terminal.getText().substring(promptPosition).trim();
+                }
+            }
+        });
+
         add(new JScrollPane(terminal), BorderLayout.CENTER);
         printPrompt();
     }
