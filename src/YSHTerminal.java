@@ -22,6 +22,7 @@ public class YSHTerminal extends JPanel {
         terminal.setCaretColor(Themes.foreground);
         terminal.setBorder(BorderFactory.createEmptyBorder(8, 10, 8, 10));
         terminal.setLineWrap(true);
+        ((AbstractDocument) terminal.getDocument()).setDocumentFilter(new TerminalFilter());
 
         add(new JScrollPane(terminal), BorderLayout.CENTER);
         printPrompt();
@@ -31,6 +32,31 @@ public class YSHTerminal extends JPanel {
         terminal.append("ysh/> ");
         promptPosition = terminal.getDocument().getLength();
         terminal.setCaretPosition(promptPosition);
+    }
+
+    private class TerminalFilter extends DocumentFilter {
+    
+        @Override
+        public void insertString(FilterBypass fb, int offset, String text, AttributeSet attr) throws BadLocationException {
+            if (offset >= promptPosition) {
+                super.insertString(fb, offset, text, attr);
+            }
+        }
+
+        @Override
+        public void remove(FilterBypass fb, int offset, int length) throws BadLocationException {
+            if (offset >= promptPosition) {
+                super.remove(fb, offset, length);
+            }
+        }
+
+        @Override
+        public void replace(FilterBypass fb, int offset, int length, String text, AttributeSet attrs) throws BadLocationException {
+            if (offset >= promptPosition) {
+                super.replace(fb, offset, length, text, attrs);
+            }
+        }
+
     }
     
 }
