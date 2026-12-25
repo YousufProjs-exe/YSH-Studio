@@ -1,25 +1,36 @@
+
 import javax.swing.*;
+import javax.swing.text.*;
 import java.awt.*;
+import java.awt.event.*;
 
 public class YSHTerminal extends JPanel {
 
-    private JTextArea output;
+    // private JTextArea output;
+    private JTextArea terminal;
+    private int promptPosition;
 
     public YSHTerminal() {
         setLayout(new BorderLayout());
         setBackground(Themes.background);
 
-        output = new JTextArea();
-        output.setEditable(false);
-        output.setBackground(Themes.background);
-        output.setForeground(Themes.foreground);
-        output.setCaretColor(Themes.foreground);
-        output.setBorder(BorderFactory.createEmptyBorder(8, 10, 8, 10));
+        terminal = new JTextArea();
+        terminal.setFont(new Font("Monospaced", Font.PLAIN, 13));
+        terminal.setEditable(false);
+        terminal.setBackground(Themes.background);
+        terminal.setForeground(Themes.foreground);
+        terminal.setCaretColor(Themes.foreground);
+        terminal.setBorder(BorderFactory.createEmptyBorder(8, 10, 8, 10));
+        terminal.setLineWrap(true);
 
-        JScrollPane scrollPane = new JScrollPane(output);
-        scrollPane.setBorder(null);
+        add(new JScrollPane(terminal), BorderLayout.CENTER);
+        printPrompt();
+    }
 
-        add(scrollPane, BorderLayout.CENTER);
+    private void printPrompt() {
+        terminal.append("ysh/> ");
+        promptPosition = terminal.getDocument().getLength();
+        terminal.setCaretPosition(promptPosition);
     }
     
 }
